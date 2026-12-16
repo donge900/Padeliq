@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PadelIQ — 2D Tactische Keuzetrainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: {
+              base: '#090D16',
+              elevated: '#111827',
+              card: '#131B2C',
+              subtle: '#1A2438'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    button, [role="button"] { touch-action: manipulation; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #090D16;
+      background-image: radial-gradient(circle at 50% -10%, rgba(30, 41, 59, 0.45) 0%, #090D16 60%);
+      color: #F8FAFC;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+
+    @keyframes playerPulse {
+      0% { transform: scale(1); opacity: 0.65; }
+      75% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: playerPulse 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes alertPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .alert-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: alertPulse 1.35s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes ballHaloPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.45); opacity: 0.9; }
+    }
+    .ball-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ballHaloPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bounceRipple {
+      0% { r: 3; opacity: 0.95; stroke-width: 2.4; }
+      100% { r: 16; opacity: 0; stroke-width: 0.5; }
+    }
+    .bounce-ring {
+      animation: bounceRipple 0.55s ease-out forwards;
+    }
+
+    @keyframes drawPath {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    .animate-ideal-path {
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: drawPath 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-sheet-up { animation: sheetSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake 0.28s ease-in-out; }
+
+    .tactile { transition: transform 75ms ease-out, background-color 150ms ease, border-color 150ms ease, opacity 180ms ease; }
+    .tactile:active:not(:disabled) { transform: scale(0.97); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090D16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-lime-400 selection:text-slate-950">
+
+  <!-- Toast melding -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-slate-900/95 border border-white/15 text-xs font-semibold text-white shadow-2xl backdrop-blur-md animate-fade-up">
+    Melding
+  </div>
+
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-5 pt-2 sm:pt-4 pb-6 min-h-[100dvh] flex flex-col">
+
+    <!-- ==================== 1. STANDAARD HEADER (START & EINDSCHERM) ==================== -->
+    <header id="header-main" class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06] shrink-0">
+      <button onclick="goHome()" class="flex items-center gap-2.5 group text-left focus:outline-none tactile">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-lime-500/15">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M5.6 5.6c2.5 2.5 2.5 10.3 0 12.8"/>
+            <path d="M18.4 5.6c-2.5 2.5-2.5 10.3 0 12.8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+            Padel<span class="text-lime-400">IQ</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 font-medium hidden sm:block mt-0.5">Tactische Keuzetrainer</p>
+        </div>
+      </button>
+
+      <!-- Desktop Segmented Control -->
+      <div class="hidden sm:flex items-center bg-surface-card border border-white/[0.08] rounded-xl p-0.5" role="group" aria-label="Speelniveau">
+        <button id="level-btn-club" onclick="setLevel('club')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold tactile">Clubniveau</button>
+        <button id="level-btn-pro" onclick="setLevel('pro')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold tactile">Profniveau</button>
+      </div>
+
+      <!-- Utility-acties -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSettingsModal()" class="px-2.5 py-2 rounded-xl bg-surface-card border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white text-xs font-semibold tactile flex items-center gap-1.5" title="Instellingen & Dataset">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="hidden md:inline">Dataset</span>
+        </button>
+
+        <button onclick="openStatsModal()" class="px-2.5 py-2 rounded-xl bg-surface-card border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white text-xs font-semibold tactile flex items-center gap-1.5" title="Statistieken">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span class="hidden md:inline">Statistieken</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. FOCUS-HEADER (ALLEEN TIJDENS SPELEN, 44px) ==================== -->
+    <header id="header-game" class="hidden h-11 flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.06] shrink-0">
+      <button onclick="goHome()" class="flex items-center gap-1 px-2 py-1.5 -ml-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] text-xs font-semibold tactile">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Stop</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <span id="game-mode-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-white/[0.08] text-slate-200 shrink-0">Oefenen</span>
+        <span id="category-badge" class="text-xs font-bold text-slate-200 truncate">Verdedigen</span>
+        <span id="progress-text" class="text-xs font-bold tabular-nums text-slate-400 shrink-0">1 / 3</span>
+      </div>
+
+      <!-- Compacte Club | Prof schakelaar (gelockt tijdens antwoorden in Toets-modus) -->
+      <div id="game-level-group" class="flex items-center bg-surface-card border border-white/[0.08] rounded-lg p-0.5 shrink-0" role="group" aria-label="Speelniveau">
+        <button id="game-level-club" onclick="setLevel('club')" class="px-2.5 py-1 rounded-md text-[11px] font-bold tactile">Club</button>
+        <button id="game-level-pro" onclick="setLevel('pro')" class="px-2.5 py-1 rounded-md text-[11px] font-bold tactile">Prof</button>
+      </div>
+    </header>
+
+    <!-- ==================== SCHERM 1: DASHBOARD / START ==================== -->
+    <main id="screen-start" class="flex-1 flex flex-col justify-center py-4 sm:py-6 animate-fade-up">
+      <div class="max-w-4xl mx-auto w-full space-y-5">
+
+        <!-- Compacte Hero + Status -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-slate-300 text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-lime-400"></span>
+              <span id="home-cert-summary">0 / 4 certificaten behaald</span>
+            </span>
+
+            <button onclick="toggleScoringHelp()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-400 hover:text-slate-200 text-xs font-medium tactile" aria-expanded="false" id="btn-scoring-help">
+              <span>3-puntsschaal</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            </button>
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-[1.12]">
+            Train &amp; certificeer op <span id="home-level-highlight" class="text-lime-400">Clubniveau</span>.
+          </h2>
+          <p id="home-insight-line" class="text-sm text-slate-400 leading-relaxed">
+            Oefen rustig zonder tijdsdruk of doe de officiële hoofdstuk-toets (eerst oriënteren, daarna 5s kiezen) voor je certificaat.
+          </p>
+        </div>
+
+        <!-- Uitklapbare 3-puntsschaal -->
+        <div id="scoring-help-card" class="hidden rounded-2xl bg-surface-card border border-white/[0.08] p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 animate-fade-up">
+          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 font-black text-xs">+2</span>
+            <div class="text-xs"><div class="font-bold text-emerald-300">Optimaal</div><div class="text-[11px] text-slate-400">Beste keuze voor jouw niveau</div></div>
+          </div>
+          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+            <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-xs">+1</span>
+            <div class="text-xs"><div class="font-bold text-amber-300">Speelbaar</div><div class="text-[11px] text-slate-400">Verdedigbaar, wel risicovoller</div></div>
+          </div>
+          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
+            <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white font-black text-xs">0</span>
+            <div class="text-xs"><div class="font-bold text-rose-300">Tactische fout</div><div class="text-[11px] text-slate-400">Hoge foutkans of tijd op</div></div>
+          </div>
+        </div>
+
+        <!-- Mobiele niveau-schakelaar -->
+        <div class="sm:hidden flex items-center bg-surface-card border border-white/[0.08] rounded-xl p-1" role="group" aria-label="Speelniveau">
+          <button id="mob-level-club" onclick="setLevel('club')" class="flex-1 py-2 rounded-lg text-xs font-bold tactile">Clubniveau</button>
+          <button id="mob-level-pro" onclick="setLevel('pro')" class="flex-1 py-2 rounded-lg text-xs font-bold tactile">Profniveau</button>
+        </div>
+
+        <!-- Linkshandigheid: Jouw hand & Tegenstanders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-surface-card/85 border border-white/[0.08] rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">Jouw hand</span>
+            <div class="flex items-center bg-surface-base/80 border border-white/[0.07] rounded-xl p-0.5" role="group" aria-label="Jouw speelhand">
+              <button id="hand-btn-right" onclick="setPlayerHand('right')" class="px-3 py-1.5 rounded-lg text-xs font-bold tactile">Rechts</button>
+              <button id="hand-btn-left" onclick="setPlayerHand('left')" class="px-3 py-1.5 rounded-lg text-xs font-bold tactile">Links</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 sm:border-l sm:border-white/[0.06] sm:pl-3">
+            <span class="text-xs font-semibold text-slate-300">Tegenstanders</span>
+            <div class="flex items-center bg-surface-base/80 border border-white/[0.07] rounded-xl p-0.5" role="group" aria-label="Tegenstanders handvoorkeur">
+              <button id="opp-btn-RR" onclick="setOpponentHand('RR')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold tactile">R + R</button>
+              <button id="opp-btn-RL" onclick="setOpponentHand('RL')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold tactile">R + L</button>
+              <button id="opp-btn-mix" onclick="setOpponentHand('mix')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold tactile">Mix</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sectie: Hoofdstukken & Certificaten -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Hoofdstukken &amp; Certificaten</h3>
+            <span class="text-[11px] text-slate-500 font-medium">Slagen: ≥ 75% in 5s-toets (max. 10 vragen)</span>
+          </div>
+          <div id="chapters-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Dynamisch gevuld -->
+          </div>
+        </div>
+
+        <!-- Snelle trainingsknoppen onderaan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button onclick="startFreeAll()" class="group rounded-2xl bg-surface-card border border-white/[0.08] hover:border-lime-400/40 p-4 text-left tactile flex items-center justify-between">
+            <div>
+              <div class="text-sm font-extrabold text-white">Alle hoofdstukken oefenen <span id="free-all-count" class="text-lime-400">(12)</span></div>
+              <div class="text-xs text-slate-400 mt-0.5">Gemixte situaties · Zonder tijdsdruk</div>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 group-hover:text-lime-400 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+
+          <button id="btn-mistakes-mode" onclick="startMistakes()" class="group rounded-2xl bg-surface-card border border-white/[0.08] hover:border-rose-400/40 p-4 text-left tactile flex items-center justify-between disabled:opacity-45 disabled:cursor-not-allowed">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-white">Oefen fouten</span>
+                <span id="mistakes-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300">0 open</span>
+              </div>
+              <div id="mistakes-subtext" class="text-xs text-slate-400 mt-0.5">Geen openstaande fouten · Zonder tijd</div>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 group-hover:text-rose-300 transition-colors shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center justify-center gap-5 text-xs text-slate-500 pt-1">
+          <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded bg-surface-card border border-white/[0.08] text-slate-300 font-mono text-[11px]">1–4</kbd> Kies slag</span>
+          <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded bg-surface-card border border-white/[0.08] text-slate-300 font-mono text-[11px]">Spatie / Enter</kbd> Volgende</span>
+          <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded bg-surface-card border border-white/[0.08] text-slate-300 font-mono text-[11px]">R</kbd> Opnieuw afspelen</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== SCHERM 2: ACTIEVE RONDE ==================== -->
+    <main id="screen-game" class="hidden flex-1 flex flex-col pt-2 sm:pt-4 pb-8 animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+
+        <!-- LINKERKOLOM: 2D Padelbaan + Vaste balk ONDER de baan + Timerbalk -->
+        <div class="lg:col-span-5 flex flex-col items-center w-full">
+
+          <!-- Baan-kaart (geen overlays over de spelers!) -->
+          <div class="w-full max-w-[340px] bg-surface-card/90 border border-white/[0.07] rounded-2xl p-2 sm:p-2.5 shadow-2xl flex flex-col items-center">
+
+            <!-- 2D Padelbaan SVG (10x20m => x: 10..190, y: 20..380; 18px/m) -->
+            <svg id="padel-court" viewBox="0 0 200 400"
+                 class="h-[34dvh] min-h-[210px] max-h-[320px] w-auto lg:h-auto lg:max-h-[520px] lg:w-full aspect-[1/2] block rounded-xl select-none"
+                 role="img" aria-label="2D bovenaanzicht padelbaan">
+              <defs>
+                <linearGradient id="wptBlue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1E3A8A"/>
+                  <stop offset="50%" stop-color="#1D4ED8"/>
+                  <stop offset="100%" stop-color="#1E3A8A"/>
+                </linearGradient>
+                <radialGradient id="ballHaloGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FACC15" stop-opacity="0.75"/>
+                  <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="warnGlowAmber" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.75"/>
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="warnGlowRose" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#F43F5E" stop-opacity="0"/>
+                </radialGradient>
+                <marker id="arrow-incoming" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FACC15"/>
+                </marker>
+                <marker id="arrow-primary" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+                </marker>
+                <marker id="arrow-secondary" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+                </marker>
+              </defs>
+
+              <!-- Buitenvloer -->
+              <rect x="0" y="0" width="200" height="400" fill="#0B1120" rx="10"/>
+              <!-- Speelveld (10m x 20m = 180 x 360) -->
+              <rect x="10" y="20" width="180" height="360" fill="url(#wptBlue)"/>
+              <!-- Achterzones -->
+              <rect x="10" y="20" width="180" height="54" fill="#0F172A" opacity="0.16"/>
+              <rect x="10" y="326" width="180" height="54" fill="#0F172A" opacity="0.16"/>
+
+              <!-- Witte baanlijnen -->
+              <g stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.9" fill="none">
+                <rect x="10" y="20" width="180" height="360"/>
+                <line x1="10" y1="74" x2="190" y2="74"/>
+                <line x1="10" y1="326" x2="190" y2="326"/>
+                <line x1="100" y1="74" x2="100" y2="326"/>
+              </g>
+
+              <!-- Hekwerk -->
+              <g stroke="#64748B" stroke-width="2.2" stroke-dasharray="4 3">
+                <line x1="8.5" y1="92" x2="8.5" y2="308"/>
+                <line x1="191.5" y1="92" x2="191.5" y2="308"/>
+              </g>
+
+              <!-- Glaswanden -->
+              <g stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.88">
+                <polyline points="8.5,92 8.5,18.5 191.5,18.5 191.5,92"/>
+                <polyline points="8.5,308 8.5,381.5 191.5,381.5 191.5,308"/>
+              </g>
+
+              <!-- Net -->
+              <g>
+                <line x1="5" y1="200" x2="195" y2="200" stroke="#0F172A" stroke-width="5" opacity="0.45"/>
+                <line x1="5" y1="200" x2="195" y2="200" stroke="#F8FAFC" stroke-width="2.4"/>
+                <line x1="10" y1="200" x2="190" y2="200" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3"/>
+                <circle cx="5" cy="200" r="3" fill="#E2E8F0"/>
+                <circle cx="195" cy="200" r="3" fill="#E2E8F0"/>
+              </g>
+
+              <!-- Dynamische lagen -->
+              <g id="svg-incoming-layer" class="transition-opacity duration-300"></g>
+              <g id="svg-bounce-layer"></g>
+              <g id="svg-ideal-layer"></g>
+              <g id="svg-players-layer"></g>
+              <g id="svg-ball-layer"></g>
+            </svg>
+
+            <!-- VASTE BALK DIRECT ONDER DE BAAN (vaste hoogte, nul overlap) -->
+            <div class="w-full min-h-[2.25rem] mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 px-0.5">
+              <!-- Links: R+L indicator + Pijlenlegenda (na antwoord) of status -->
+              <div id="court-legend-left" class="flex flex-wrap items-center gap-2 text-[11px] font-semibold min-w-0">
+                <span id="legend-rl-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold shrink-0">Tegen: R+L (2× FH midden)</span>
+                <span id="legend-waiting" class="text-slate-400 font-medium truncate">Lees de balbaan</span>
+                <span id="legend-primary-wrap" class="hidden flex items-center gap-1.5 text-emerald-400">
+                  <span class="w-3.5 h-0.5 bg-emerald-400 inline-block rounded-full"></span>
+                  <span id="legend-primary-label">Club</span>
+                </span>
+                <span id="legend-secondary-wrap" class="hidden flex items-center gap-1.5 text-amber-400">
+                  <span class="w-3.5 h-0 border-t-2 border-dashed border-amber-400 inline-block"></span>
+                  <span id="legend-secondary-label">Prof</span>
+                </span>
+              </div>
+
+              <!-- Rechts: Timer-getal (alleen in Toets) + Replay knop -->
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="timer-display" class="hidden text-xs font-extrabold tabular-nums text-lime-400">5.0s</span>
+                <button id="btn-replay" onclick="replayBallIfAllowed()" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-slate-200 tactile disabled:opacity-35 disabled:cursor-not-allowed">
+                  ↻ Opnieuw
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perifere timerbalk direct onder de baankaart (alleen actief in Toets-modus) -->
+          <div id="timer-bar-container" class="hidden w-full max-w-[340px] h-1.5 bg-white/[0.08] rounded-full overflow-hidden mt-2">
+            <div id="timer-bar" class="h-full bg-lime-400 rounded-full transition-colors duration-150" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- RECHTERKOLOM: Context-pills (op leeslijn!) -> Situatie -> Keuzes -> Feedback -->
+        <div class="lg:col-span-7 flex flex-col gap-2.5 w-full">
+
+          <!-- 1. OPVALLENDE CONTEXT-PILLS DIRECT OP DE LEESLIJN -->
+          <div id="context-pills-row" class="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <!-- Dynamisch gevuld met hoog signaal-contrast voor risicofactoren -->
+          </div>
+
+          <!-- 2. Situatiebeschrijving -->
+          <p id="situation-text" class="text-sm sm:text-base font-medium text-slate-100 leading-snug px-0.5">
+            Situatie wordt geladen...
+          </p>
+
+          <!-- 2b. Fase 1 Oriëntatieknop (alleen in Toets-modus vóór de bal vertrekt) -->
+          <div id="orient-action-wrap" class="hidden animate-fade-up">
+            <button id="btn-play-ball" onclick="launchExamBall()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-105 text-slate-950 font-extrabold text-sm tactile shadow-lg shadow-lime-500/15 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Speel bal</span>
+              <span class="text-xs font-semibold text-slate-950/65 hidden sm:inline">· of druk Spatie</span>
+            </button>
+          </div>
+
+          <!-- 3. 4 Keuzeknoppen -->
+          <div id="options-container" class="grid grid-cols-1 gap-2"></div>
+
+          <!-- 4. Feedback-kaart (incl. Fout-uitleg + Prof vs Club + Follow-up) -->
+          <div id="feedback-card" class="hidden rounded-2xl border p-3.5 sm:p-4 shadow-xl animate-fade-up space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="feedback-icon" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black"></span>
+                <span id="feedback-title" class="font-extrabold text-sm sm:text-base"></span>
+                <span id="feedback-points" class="text-xs font-black px-2 py-0.5 rounded-md"></span>
+              </div>
+              <span id="feedback-time" class="text-xs font-bold tabular-nums px-2 py-0.5 rounded-md bg-slate-950/60 text-slate-300"></span>
+            </div>
+
+            <!-- Fout- of Risico-uitleg voor gekozen optie (alleen bij 0 pt of +1 pt indien beschikbaar) -->
+            <div id="option-feedback-box" class="hidden rounded-xl p-3 border text-xs leading-relaxed">
+              <div id="option-feedback-label" class="text-[11px] font-extrabold uppercase tracking-wider mb-1"></div>
+              <p id="option-feedback-text" class="font-medium"></p>
+            </div>
+
+            <!-- Slim vergelijkingsblok + Follow-up pil bij goed antwoord -->
+            <div id="compare-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 5. Volgende situatie knop: netjes onder de feedbackkaart (geen overlap) -->
+          <div id="next-btn-wrap" class="hidden pt-1 pb-4">
+            <button id="btn-next" onclick="nextScenario()" class="w-full py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-extrabold text-sm tactile flex items-center justify-center gap-2 shadow-lg">
+              <span>Volgende situatie</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== SCHERM 3: EINDSCHERM ==================== -->
+    <main id="screen-end" class="hidden flex-1 flex flex-col justify-center py-5 animate-fade-up">
+      <div class="max-w-xl mx-auto w-full bg-surface-card border border-white/[0.08] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+        <div class="text-center">
+          <div id="end-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lime-400/10 text-lime-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+            Sessie voltooid
+          </div>
+          <h2 id="end-headline" class="text-2xl sm:text-3xl font-black text-white">Sterk gespeeld!</h2>
+          <p id="end-subline" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+        </div>
+
+        <!-- Feestelijke Certificaat-sectie (alleen bij geslaagde hoofdstuk-toets) -->
+        <div id="end-cert-banner" class="hidden rounded-2xl bg-gradient-to-br from-amber-400/15 via-emerald-500/10 to-surface-base border border-amber-400/35 p-4 text-center space-y-3 animate-fade-up">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+            ★ Certificaat behaald
+          </div>
+          <p id="end-cert-desc" class="text-xs sm:text-sm text-slate-200 font-medium">
+            Je bent geslaagd voor de officiële toets en hebt het certificaat vrijgespeeld!
+          </p>
+          <button id="btn-end-open-cert" onclick="openCurrentEarnedCert()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-lime-400 hover:brightness-105 text-slate-950 font-extrabold text-sm tactile shadow-lg">
+            Bekijk &amp; deel certificaat
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-surface-base/70 border border-white/[0.06] rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-semibold text-slate-400">Punten</div>
+            <div id="end-points" class="text-xl sm:text-2xl font-black text-white mt-0.5 tabular-nums">6/6</div>
+          </div>
+          <div class="bg-surface-base/70 border border-white/[0.06] rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-semibold text-slate-400">Score</div>
+            <div id="end-accuracy" class="text-xl sm:text-2xl font-black text-lime-400 mt-0.5 tabular-nums">100%</div>
+          </div>
+          <div class="bg-surface-base/70 border border-white/[0.06] rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-semibold text-slate-400">Gem. tijd</div>
+            <div id="end-avg-time" class="text-xl sm:text-2xl font-black text-slate-100 mt-0.5 tabular-nums">2.10s</div>
+          </div>
+        </div>
+
+        <div id="end-categories-wrap">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Per hoofdstuk</h3>
+          <div id="end-categories" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="restartLastSession()" class="py-3 px-4 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-sm tactile">
+              Opnieuw spelen
+            </button>
+            <button id="btn-end-mistakes" onclick="startMistakes()" class="py-3 px-4 rounded-xl bg-surface-subtle hover:bg-slate-700 text-white font-bold text-sm border border-white/[0.08] tactile disabled:opacity-45">
+              Oefen fouten
+            </button>
+          </div>
+          <button onclick="goHome()" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors">
+            Terug naar overzicht
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CERTIFICAAT (CANVAS + NAAM + DELEN) ==================== -->
+  <div id="cert-modal" onclick="if(event.target===this) closeCertModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-surface-elevated border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-3.5">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">PadelIQ Certificaat</h3>
+          <p id="cert-modal-sub" class="text-xs text-slate-400">Vul je naam in en deel je prestatie</p>
+        </div>
+        <button onclick="closeCertModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] tactile" aria-label="Sluiten">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Naam invoerveld -->
+      <div class="mb-3.5">
+        <label for="cert-name-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Jouw naam op het certificaat</label>
+        <input id="cert-name-input" type="text" maxlength="36" placeholder="Bijv. Sander de Vries" oninput="onCertNameInput(this.value)"
+               class="w-full rounded-xl bg-surface-base border border-white/[0.12] focus:border-lime-400 focus:outline-none px-3.5 py-2.5 text-sm font-semibold text-white placeholder:text-slate-500" />
+      </div>
+
+      <!-- Canvas preview (1080x1350 intern) -->
+      <div class="rounded-2xl overflow-hidden border border-white/[0.1] bg-surface-base mb-4 flex justify-center shadow-xl">
+        <canvas id="cert-canvas" width="1080" height="1350" class="w-full max-w-[340px] h-auto block"></canvas>
+      </div>
+
+      <!-- Deel- & Downloadknoppen -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button onclick="shareCertificate()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-105 text-slate-950 font-extrabold text-sm tactile flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Deel certificaat</span>
+        </button>
+        <button onclick="downloadCertificatePng()" class="py-3 px-4 rounded-xl bg-surface-subtle hover:bg-slate-700 border border-white/[0.1] text-white font-bold text-sm tactile flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download PNG</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSTELLINGEN & DATASET ==================== -->
+  <div id="settings-modal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-surface-elevated border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Instellingen &amp; Dataset</h3>
+          <p class="text-xs text-slate-400">Importeer, merge of exporteer JSON-scenario's</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] tactile" aria-label="Sluiten">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between bg-surface-base/70 border border-white/[0.07] rounded-2xl p-3 mb-4">
+        <div class="text-xs text-slate-300">
+          Actieve dataset: <span id="ds-total-count" class="font-black text-lime-400">12</span> scenario's
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="downloadTemplateJson()" class="px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-slate-700 text-slate-200 text-xs font-semibold tactile">Template</button>
+          <button onclick="exportDatasetJson()" class="px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-slate-700 text-slate-200 text-xs font-semibold tactile">Exporteer</button>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Upload .json bestand</label>
+        <input id="ds-file-input" type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs font-semibold file:bg-lime-400/15 file:text-lime-300 hover:file:bg-lime-400/25 cursor-pointer bg-surface-base/70 border border-white/[0.08] rounded-xl p-1.5" />
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Of plak JSON-array</label>
+        <textarea id="ds-paste-area" rows="4" placeholder='[{"id": "custom_1", "category": "Netspel", ...}]' class="w-full rounded-xl bg-surface-base/80 border border-white/[0.08] focus:border-lime-400/60 focus:outline-none p-2.5 text-xs font-mono text-slate-200"></textarea>
+      </div>
+
+      <div id="ds-message" class="hidden rounded-xl p-3 text-xs font-semibold mb-3"></div>
+
+      <div id="ds-reset-confirm" class="hidden bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 mb-3">
+        <p class="text-xs text-rose-200 font-medium mb-2">Terugzetten naar de 12 standaardscenario's? Zelf geïmporteerde scenario's worden gewist.</p>
+        <div class="flex gap-2">
+          <button onclick="confirmResetDataset()" class="flex-1 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold tactile">Ja, reset</button>
+          <button onclick="toggleDsResetConfirm(false)" class="flex-1 py-2 rounded-lg bg-surface-subtle text-slate-300 text-xs font-bold tactile">Annuleer</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="mergePastedJson()" class="flex-1 py-2.5 px-4 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-extrabold tactile">
+          Valideer &amp; Voeg samen
+        </button>
+        <button onclick="toggleDsResetConfirm(true)" class="py-2.5 px-3.5 rounded-xl bg-surface-subtle hover:bg-rose-500/20 hover:text-rose-300 border border-white/[0.08] text-slate-300 text-xs font-bold tactile">
+          Reset standaard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: STATISTIEKEN ==================== -->
+  <div id="stats-modal" onclick="if(event.target===this) closeStatsModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-surface-elevated border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base sm:text-lg font-extrabold text-white">Statistieken</h3>
+        <button onclick="closeStatsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] tactile" aria-label="Sluiten">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <div class="bg-surface-base/70 border border-white/[0.06] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400 font-semibold">Gespeeld</div>
+          <div id="modal-total" class="text-xl font-black text-white mt-0.5 tabular-nums">0</div>
+        </div>
+        <div class="bg-surface-base/70 border border-white/[0.06] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400 font-semibold">Score</div>
+          <div id="modal-score-pct" class="text-xl font-black text-lime-400 mt-0.5 tabular-nums">0%</div>
+        </div>
+        <div class="bg-surface-base/70 border border-white/[0.06] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400 font-semibold">Gem. tijd</div>
+          <div id="modal-avg-time" class="text-xl font-black text-slate-100 mt-0.5 tabular-nums">0.0s</div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Per hoofdstuk</div>
+        <div id="modal-cat-stats" class="space-y-2"></div>
+      </div>
+
+      <button id="btn-modal-weakest" onclick="closeStatsModal(); startWeakestPractice();" class="hidden w-full mb-3 py-2.5 px-4 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 text-xs font-bold tactile">
+        Train zwakste punt
+      </button>
+
+      <div id="reset-confirm-box" class="hidden bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 mb-3">
+        <p class="text-xs text-rose-200 font-medium mb-2">Alle statistieken en opgeslagen fouten wissen? (Behaalde certificaten blijven bewaard.)</p>
+        <div class="flex gap-2">
+          <button onclick="confirmResetStats()" class="flex-1 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold tactile">Ja, wis</button>
+          <button onclick="toggleResetConfirm(false)" class="flex-1 py-2 rounded-lg bg-surface-subtle text-slate-300 text-xs font-bold tactile">Annuleer</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="toggleResetConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-surface-subtle hover:bg-rose-500/20 hover:text-rose-300 border border-white/[0.08] text-slate-300 text-xs font-bold tactile">
+          Reset data
+        </button>
+        <button onclick="closeStatsModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-xs font-extrabold tactile">
+          Sluiten
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. INGEBOUWDE DATASET: 12 REALISTISCHE SCENARIO'S (10x20m COÖRDINATEN)
+          Inclusief optionFeedback (4 zinnen) & followUp per niveau
+       ========================================================================= */
+    const DEFAULT_SCENARIOS = [
+      {
+        id: 'def_1', source: 'PadelIQ Basis', category: 'Verdedigen',
+        context: { height: 'Heuphoogte', balance: 'Stabiel', wall: 'Via achterglas' },
+        situation: 'Beide tegenstanders staan strak op het net. De bal komt rustig van het achterglas op heuphoogte voor je.',
+        positions: {
+          jij: [2.4, 17.8], maat: [7.6, 17.8], t1: [2.7, 7.2], t2: [7.4, 7.2],
+          ballStart: [7.4, 7.5], bouncePoint: [2.1, 19.9], ball: [2.2, 17.1]
+        },
+        options: [
+          'Diepe lob met marge over de backhand',
+          'Strakke chiquita op de voeten van T1',
+          'Harde drive recht op het lichaam van T1',
+          'Korte dropshot net over het net'
+        ],
+        optionFeedback: [
+          'Ideale keuze: je hebt tijd, balans en hoogte om het net over te nemen.',
+          'Speelbaar als verrassing, maar één fractie te hoog betekent direct een harde volley terug.',
+          'Een harde drive op een netspeler geeft hem een makkelijke blok-volley in het open gat.',
+          'Een dropshot vanaf de achterlijn tegen twee netspelers is een cadeau voor de tegenstander.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Met een bal op heuphoogte en tijd is een diepe lob met voldoende marge de veiligste manier om beide tegenstanders naar achteren te dwingen.',
+            followUp: 'Schuif direct samen met je maat door naar het net.',
+            target: [7.8, 1.8]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Ook profs kiezen hier voor een diepe lob naar de backhandhoek om het net over te nemen, met een scherpe chiquita als sterk alternatief.',
+            followUp: 'Sluit samen aan op het net en dek de counter-bajada.',
+            target: [8.4, 1.2]
+          }
+        },
+        rlOverride: {
+          situationNote: 'Let op: T1 is linkshandig (sterke smash op links/midden).',
+          optionFeedback: [
+            'Goede keuze, mits je weg van de linkshandige T1 diep over de rechtshandige T2 lobt.',
+            'Sterk alternatief tegen R+L: een lage chiquita houdt de bal weg uit de hoge smashzone.',
+            'Een harde drive op een netspeler geeft hem een makkelijke blok-volley in het open gat.',
+            'Een dropshot vanaf de achterlijn tegen twee netspelers is een cadeau voor de tegenstander.'
+          ],
+          solutions: {
+            club: {
+              correctIndex: 0, playableIndices: [1],
+              explanation: 'Tegen R+L moet je wegblijven van de linkshandige smash op links: lob met ruime marge diep over de rechtshandige T2 naar de rechterhoek.',
+              followUp: 'Schuif direct samen met je maat door naar het net.',
+              target: [8.6, 1.6]
+            },
+            pro: {
+              correctIndex: 1, playableIndices: [0],
+              explanation: 'Tegen een linkshandige aan het net vermijden profs sneller een risicovolle lob en kiezen vaker voor een lage chiquita op de voeten.',
+              followUp: 'Lees de lage volley en stap direct mee in.',
+              target: [2.7, 7.6]
+            }
+          }
+        }
+      },
+      {
+        id: 'def_2', source: 'PadelIQ Basis', category: 'Verdedigen',
+        context: { height: 'Laag / Knie', balance: 'Onder druk', wall: 'Direct' },
+        situation: 'Je krijgt een snelle, lage volley op je voeten achterin, terwijl beide tegenstanders dicht op het net staan.',
+        positions: {
+          jij: [7.6, 18.2], maat: [2.6, 18.0], t1: [2.8, 6.8], t2: [7.5, 6.8],
+          ballStart: [2.8, 7.2], bouncePoint: null, ball: [7.5, 17.5]
+        },
+        options: [
+          'Zachte chiquita laag voor de voeten',
+          'Hoge lob forceren vanuit een lage pols',
+          'Rustig laag blokken door het midden',
+          'Voluit met topspin langs de lijn'
+        ],
+        optionFeedback: [
+          'Knap op profniveau, maar onder druk vanaf kniehoogte is de foutmarge in het net erg groot.',
+          'Vanaf kniehoogte zonder tijd gaat een lob te vaak te kort en krijg je een smash terug.',
+          'Veilige, slimme neutralisatie: je koopt tijd zonder onnodige fout.',
+          'Voluit slaan vanuit een lage, gehaaste positie eindigt meestal in het net of tegen het glas.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 2, playableIndices: [0],
+            explanation: 'Onder druk vanaf kniehoogte is een kort, laag blok door het midden de hoogste-rendementskeuze. Een lob gaat te vaak te kort of uit.',
+            followUp: 'Herstel je basispositie achter de servicelijn.',
+            target: [5.0, 8.2]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [2],
+            explanation: 'Profs absorberen het tempo en spelen een zachte chiquita millimeterwerk voor de voeten van T2, zodat deze omhoog moet volleren.',
+            followUp: 'Blijf laag en lees of je na een zwakke volley kunt oprukken.',
+            target: [7.5, 8.0]
+          }
+        }
+      },
+      {
+        id: 'def_3', source: 'PadelIQ Basis', category: 'Verdedigen',
+        context: { height: 'Laag / Knie', balance: 'Uit balans', wall: 'Direct' },
+        situation: 'Een diepe, snelle volley op je backhand trekt je helemaal uit balans achter de servicelijn.',
+        positions: {
+          jij: [1.8, 18.4], maat: [7.2, 18.1], t1: [2.6, 7.0], t2: [7.4, 7.0],
+          ballStart: [7.4, 7.2], bouncePoint: null, ball: [1.4, 18.0]
+        },
+        options: [
+          'Laag blokken door het midden',
+          'Geforceerde winner langs de lijn',
+          'Diepe lob uit volledige onbalans',
+          'Harde bal richting het zijhek'
+        ],
+        optionFeedback: [
+          'Precies goed: overleven en de hoek wegnemen heeft hier prioriteit.',
+          'Uit balans langs de lijn forceren geeft een enorme foutkans en opent jouw hele diagonal.',
+          'Zonder stabiele basis mis je controle over de diepte en geef je een korte lob weg.',
+          'Hard slaan vanuit onbalans leidt bijna altijd tot een netfout of bal tegen het achterglas.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Uit balans is overleven prioriteit nummer één. Een rustig blok door het midden koopt tijd om te herstellen zonder onnodige fout.',
+            followUp: 'Sprint direct terug naar het midden van je verdedigingsvak.',
+            target: [5.0, 8.6]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Zelfs op WPT-niveau forceer je geen lob of winner vanuit onbalans: een laag defensief blok door het midden neutraliseert de hoek.',
+            followUp: 'Herstel je voetenwerk en sluit het midden weer af.',
+            target: [5.0, 8.2]
+          }
+        }
+      },
+      {
+        id: 'net_1', source: 'PadelIQ Basis', category: 'Netspel',
+        context: { height: 'Hoog', balance: 'Stabiel', wall: 'Direct' },
+        situation: 'Je staat aan het net en krijgt een half-diepe lob op je forehandkant. Tegenstanders staan achter de servicelijn.',
+        positions: {
+          jij: [2.5, 13.6], maat: [7.4, 12.8], t1: [2.8, 2.5], t2: [7.4, 2.8],
+          ballStart: [7.4, 2.8], bouncePoint: null, ball: [2.2, 13.9]
+        },
+        options: [
+          'Gecontroleerde bandeja diep door het midden',
+          'Agressieve víbora met zijspin naar het hek',
+          'Volle vlakke smash vanaf de servicelijn',
+          'Bal laten stuiteren en teruglopen naar achter'
+        ],
+        optionFeedback: [
+          'Sterke, veilige controlebal waarmee je het net zonder risico vasthoudt.',
+          'Effectief bij perfecte timing, maar met zijspin richting het hek is de foutkans op clubniveau hoog.',
+          'Vanaf deze diepte stuitert een vlakke smash hoog van het glas en geef je een counter weg.',
+          'Onnodig het net opgeven terwijl je stabiel onder een speelbare lob staat.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Op clubniveau levert een harde víbora naar het hek te veel net- en glasfouten op. Een gecontroleerde bandeja door het midden houdt het net veilig in handen.',
+            followUp: 'Sluit direct weer aan op het net naast je maat.',
+            target: [5.0, 2.2]
+          },
+          pro: {
+            correctIndex: 1, playableIndices: [0],
+            explanation: 'Met een stabiele houding op deze diepte kiezen profs voor een agressieve víbora richting het hek om een onvoorspelbare stuit af te dwingen.',
+            followUp: 'Stap één meter in om een zwakke return af te maken.',
+            target: [9.5, 4.8]
+          }
+        },
+        rlOverride: {
+          situationNote: 'Let op: T1 (links) is linkshandig, waardoor beide forehands in het midden liggen.',
+          optionFeedback: [
+            'Tegen R+L liggen er twee forehands in het midden: speel liever richting de buitenkant/zijhek.',
+            'Uitstekend tegen R+L: richting het hek dwing je een lastige backhand weg van de dubbele forehand.',
+            'Vanaf deze diepte stuitert een vlakke smash hoog van het glas en geef je een counter weg.',
+            'Onnodig het net opgeven terwijl je stabiel onder een speelbare lob staat.'
+          ],
+          solutions: {
+            club: {
+              correctIndex: 1, playableIndices: [0],
+              explanation: 'Tegen R+L wil je wegblijven uit het midden waar beide forehands liggen. Stuur de bal gecontroleerd richting het zijhek/buitenkant.',
+              followUp: 'Sluit direct weer aan op het net naast je maat.',
+              target: [9.2, 4.4]
+            },
+            pro: {
+              correctIndex: 1, playableIndices: [0],
+              explanation: 'Met twee forehands in het midden is een scherpe víbora naar het hek nog dominanter om de tegenstander naar buiten te trekken.',
+              followUp: 'Stap één meter in om een zwakke return af te maken.',
+              target: [9.5, 4.8]
+            }
+          }
+        }
+      },
+      {
+        id: 'net_2', source: 'PadelIQ Basis', category: 'Netspel',
+        context: { height: 'Schouderhoogte', balance: 'Stabiel', wall: 'Direct' },
+        situation: 'T1 wordt ver naar buiten getrokken en laat een groot gat in het midden ("de koelkast") open.',
+        positions: {
+          jij: [6.2, 12.5], maat: [2.4, 12.7], t1: [0.9, 2.8], t2: [8.2, 3.0],
+          ballStart: [0.9, 2.8], bouncePoint: null, ball: [6.0, 12.1]
+        },
+        options: [
+          'Stevige volley door het midden',
+          'Scherpe hoekvolley strak richting het zijhek',
+          'Hoge verdedigende lob naar T2',
+          'Zachte volley recht terug op T1'
+        ],
+        optionFeedback: [
+          'Maximale druk op de open ruimte met minimale foutmarge.',
+          'Speelbaar, maar je neemt onnodig risico op het zijhek terwijl het midden wagenwijd open ligt.',
+          'Met een lob vanaf het net geef je vrijwillig het initiatief en de aanval weg.',
+          'Terugspelen op T1 laat hem direct herstellen en kost je alle opgebouwde druk.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Spelen door het midden veroorzaakt direct twijfel tussen beide tegenstanders, houdt je foutmarge laag en geeft hen geen scherpe hoeken.',
+            followUp: 'Houd je racket hoog en dek het midden voor de reflex-return.',
+            target: [4.8, 2.6]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Ook profs bestraffen een open midden vrijwel altijd via "de koelkast": maximale druk op communicatie met minimaal risico.',
+            followUp: 'Blijf dicht op het net voor de korte afmaker.',
+            target: [4.8, 2.2]
+          }
+        },
+        rlOverride: {
+          situationNote: 'Tegen R+L: door het midden liggen nu TWEE sterke forehands!',
+          optionFeedback: [
+            'Valkuil tegen R+L: in het midden liggen beide forehands. Je speelt precies in hun sterkste zone.',
+            'Topkeuze tegen R+L: door scherp naar het zijhek te volleren ontwijk je de dubbele forehand in het midden.',
+            'Met een lob vanaf het net geef je vrijwillig het initiatief en de aanval weg.',
+            'Terugspelen op T1 laat hem direct herstellen en kost je alle opgebouwde druk.'
+          ],
+          solutions: {
+            club: {
+              correctIndex: 1, playableIndices: [0],
+              explanation: 'Tegen R+L werkt "de koelkast" omgekeerd: in het midden staan twee forehands klaar. Speel daarom naar het zijhek/de buitenkant op de backhand.',
+              followUp: 'Dek de lijn af en houd je racket hoog.',
+              target: [9.1, 4.4]
+            },
+            pro: {
+              correctIndex: 1, playableIndices: [0],
+              explanation: 'Profs ontwijken de dubbele forehand in het midden en sturen de hoekvolley strak richting het zijhek om de backhand onder druk te zetten.',
+              followUp: 'Blijf dicht op het net voor de korte afmaker.',
+              target: [9.3, 4.2]
+            }
+          }
+        }
+      },
+      {
+        id: 'net_3', source: 'PadelIQ Basis', category: 'Netspel',
+        context: { height: 'Hoog', balance: 'Stabiel', wall: 'Direct' },
+        situation: 'Een matige lob blijft iets te kort hangen rond het midden van jouw helft, net voor de servicelijn.',
+        positions: {
+          jij: [3.2, 12.4], maat: [7.5, 12.6], t1: [2.6, 2.8], t2: [7.6, 3.0],
+          ballStart: [2.6, 2.8], bouncePoint: null, ball: [3.4, 12.1]
+        },
+        options: [
+          'Smash x3 via achterglas over de zijwand',
+          'Stevige bandeja / rulo diep in de hoek',
+          'Zachte chiquita terug over het net',
+          'Bal laten stuiteren tot op enkelhoogte'
+        ],
+        optionFeedback: [
+          'Lukt hij niet helemaal uit de kooi, dan stuitert de bal hoog terug voor een dodelijke counter.',
+          'Betrouwbaar en agressief: je houdt de druk maximaal zonder het punt weg te geven.',
+          'Een chiquita op een korte lob verspilt een uitgelezen aanvalskans.',
+          'Laten zakken tot enkelhoogte dwingt je in de verdediging terwijl je kon aanvallen.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 1, playableIndices: [0],
+            explanation: 'Een mislukte x3 op clubniveau stuitert hoog van het achterglas en geeft een gratis counter weg. Een stevige bandeja of rulo in de hoek houdt de druk erop.',
+            followUp: 'Neem direct je netpositie weer in en verwacht een hoge return.',
+            target: [8.6, 1.8]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Vanaf deze afstand tot het net genereren profs voldoende topspin om de bal definitief por tres (x3) uit de kooi te slaan.',
+            followUp: 'Blijf alert aan het net voor het geval T2 de deur uit rent.',
+            target: [9.8, 0.4]
+          }
+        }
+      },
+      {
+        id: 'glas_1', source: 'PadelIQ Basis', category: 'Glas',
+        context: { height: 'Schouderhoogte', balance: 'Stabiel', wall: 'Via achterglas' },
+        situation: 'Een hoge lob stuitert stevig van jouw achterglas terug de baan in. Je staat er op tijd achter voor een bajada.',
+        positions: {
+          jij: [2.4, 18.2], maat: [7.5, 17.6], t1: [2.8, 7.0], t2: [7.4, 7.0],
+          ballStart: [7.4, 7.0], bouncePoint: [2.1, 19.9], ball: [2.6, 17.6]
+        },
+        options: [
+          'Harde bajada cross op de voeten van T2',
+          'Gecontroleerde bajada (70%) door het midden',
+          'Hoge verdedigende lob zonder druk',
+          'Korte dropshot vanaf de achterlijn'
+        ],
+        optionFeedback: [
+          'Krachtig wapen, maar op 100% snelheid gaat de bal op clubniveau vaak in het net of uit.',
+          'Uitstekende balans tussen druk en controle: dwingt een moeilijke volley af.',
+          'Je laat een uitgelezen kans liggen om het initiatief terug te pakken.',
+          'Een dropshot vanaf het achterglas geeft de netspelers alle tijd om de bal weg te tikken.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 1, playableIndices: [0],
+            explanation: 'Een volle 100%-bajada eindigt op clubniveau vaak in het net of glas. Met 70% snelheid door het midden houd je controle en dwing je toch een lastige volley af.',
+            followUp: 'Stap één meter mee in en lees de kwaliteit van hun volley.',
+            target: [5.0, 7.2]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Profs benutten een hoge bajada om direct de rally over te nemen met maximale snelheid op de voeten van de netspeler.',
+            followUp: 'Sprint direct door naar het net zodra T2 omhoog moet blokken.',
+            target: [7.4, 7.4]
+          }
+        },
+        rlOverride: {
+          situationNote: 'Let op: tegen R+L staan er twee forehands in het midden klaar.',
+          optionFeedback: [
+            'Uitstekend tegen R+L: hard op de voeten van T2 ontwijkt de dubbele forehand in het midden.',
+            'Tegen R+L is door het midden riskanter omdat beide spelers daar hun forehand-volley hebben.',
+            'Je laat een uitgelezen kans liggen om het initiatief terug te pakken.',
+            'Een dropshot vanaf het achterglas geeft de netspelers alle tijd om de bal weg te tikken.'
+          ],
+          solutions: {
+            club: {
+              correctIndex: 0, playableIndices: [1],
+              explanation: 'Tegen R+L blokken beide netspelers een bal door het midden makkelijk met hun forehand. Mik je bajada daarom cross op de voeten van T2.',
+              followUp: 'Stap één meter mee in en lees de kwaliteit van hun volley.',
+              target: [7.6, 7.2]
+            },
+            pro: {
+              correctIndex: 0, playableIndices: [1],
+              explanation: 'Profs sturen de bajada weg van het midden vol op de voeten/backhand van T2 om de dubbele forehand te neutraliseren.',
+              followUp: 'Sprint direct door naar het net zodra T2 omhoog moet blokken.',
+              target: [7.6, 7.4]
+            }
+          }
+        }
+      },
+      {
+        id: 'glas_2', source: 'PadelIQ Basis', category: 'Glas',
+        context: { height: 'Schouderhoogte', balance: 'Onder druk', wall: 'Via achterglas' },
+        situation: 'Een keiharde, vlakke drive van de tegenstander komt diep op borsthoogte recht op jou af.',
+        positions: {
+          jij: [7.6, 17.4], maat: [2.6, 17.8], t1: [2.8, 7.2], t2: [7.4, 7.2],
+          ballStart: [2.8, 7.2], bouncePoint: [8.0, 19.9], ball: [7.4, 17.2]
+        },
+        options: [
+          'Laten doorlopen via het achterglas',
+          'Direct uit de lucht terugslaan op borsthoogte',
+          'Half-volley forceren voor je voeten',
+          'Blinde contrasmash terugslaan'
+        ],
+        optionFeedback: [
+          'Slim: het glas haalt de snelheid eruit en de bal kan zelfs direct uit zijn.',
+          'Een harde bal op borsthoogte uit de lucht blokken vliegt bijna altijd ongecontroleerd uit.',
+          'Een gehaaste half-volley op deze snelheid springt omhoog als een makkelijke smash.',
+          'Zonder voorbereiding hard terugslaan eindigt vrijwel zeker in het net of achterglas.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Een harde, vlakke bal op borsthoogte gaat vaak uit of stuitert perfect van het achterglas. Door hem door te laten haal je het tempo eruit en koop je tijd.',
+            followUp: 'Draai rustig open en bereid een diepe lob voor.',
+            target: [2.4, 2.0]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Zowel op prof- als clubniveau is het glas je beste vriend bij harde vlakke ballen: laat het glas het werk doen en speel daarna gecontroleerd terug.',
+            followUp: 'Gebruik de extra tijd om met een lob of bajada te counteren.',
+            target: [2.0, 1.6]
+          }
+        }
+      },
+      {
+        id: 'glas_3', source: 'PadelIQ Basis', category: 'Glas',
+        context: { height: 'Heuphoogte', balance: 'Onder druk', wall: 'Dubbel glas' },
+        situation: 'De bal stuitert diep in de hoek, raakt eerst het achterglas en direct daarna het zijglas (dubbel glas).',
+        positions: {
+          jij: [8.0, 18.2], maat: [2.6, 18.0], t1: [2.8, 7.0], t2: [7.4, 7.0],
+          ballStart: [2.8, 7.0], bouncePoint: [9.8, 19.6], ball: [8.4, 18.4]
+        },
+        options: [
+          'Meedraaien met het glas en hoog teruglobben',
+          'Direct na het eerste glas hard terugslaan',
+          'Stil blijven staan en met de backhand prikken',
+          'Korte dropshot proberen vanuit de hoek'
+        ],
+        optionFeedback: [
+          'Uitstekend: meedraaien geeft ruimte en de hoge lob reset het punt volledig.',
+          'Na het eerste glas zit je klem in de hoek zonder ruimte om fatsoenlijk door te zwaaien.',
+          'Stil blijven staan betekent dat de bal op je lichaam stuitert en je alle controle verliest.',
+          'Vanuit de diepe hoek een dropshot spelen tegen netspelers is praktisch onmogelijk.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Bij dubbel glas win je tijd door rustig mee te draaien met je lichaam. Wacht de tweede stuit af en reset het punt met een hoge lob.',
+            followUp: 'Stap rustig terug naar je basispositie na de lob.',
+            target: [2.5, 2.0]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Meedraaien geeft je de ruimte om achter de bal te komen. Vanuit de diepe hoek is een hoge lob de enige structureel juiste reset.',
+            followUp: 'Kijk direct of de lob diep genoeg is om op te schuiven.',
+            target: [2.0, 1.4]
+          }
+        }
+      },
+      {
+        id: 'trans_1', source: 'PadelIQ Basis', category: 'Transitie',
+        context: { height: 'Heuphoogte', balance: 'Stabiel', wall: 'Direct' },
+        situation: 'Je staat achterin. De tegenstanders staan iets te ver van het net (rond de servicelijn) en laten ruimte voor hun voeten.',
+        positions: {
+          jij: [2.6, 17.5], maat: [7.4, 17.5], t1: [2.8, 5.4], t2: [7.4, 5.6],
+          ballStart: [2.8, 5.4], bouncePoint: null, ball: [2.8, 16.9]
+        },
+        options: [
+          'Strakke chiquita op de voeten + naar het net',
+          'Diepe lob over de backhand + samen oprukken',
+          'Harde vlakke bal recht op T1',
+          'Zachte bal hoog in het midden'
+        ],
+        optionFeedback: [
+          'Sterke aanvalsvariant, maar als de chiquita iets te hoog gaat word je direct gepasseerd.',
+          'Zeer betrouwbaar: je dwingt hen helemaal naar achteren en pakt veilig het net.',
+          'Een vlakke bal recht op T1 geeft hem een makkelijke volley terwijl jij achterin blijft.',
+          'Een hoge, zachte bal in het midden is een gratis smash voor beide tegenstanders.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 1, playableIndices: [0],
+            explanation: 'Een net iets te hoge chiquita wordt direct afgestraft. Op clubniveau is een diepe lob en samen oprukken veel betrouwbaarder om het net te veroveren.',
+            followUp: 'Beweeg synchroon met je maat naar voren en maak een split-step.',
+            target: [7.6, 1.8]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [1],
+            explanation: 'Omdat de tegenstanders ver van het net staan, spelen profs een strakke chiquita op de voeten en sprinten direct door om een hoge volley af te straffen.',
+            followUp: 'Zet direct door naar het net en val de hoge volley aan.',
+            target: [2.8, 6.8]
+          }
+        },
+        rlOverride: {
+          situationNote: 'Tegen R+L staat de linkshandige T1 op links met een gevaarlijke smash.',
+          optionFeedback: [
+            'Sterk tegen R+L: je houdt de bal laag voor de voeten en geeft de linkshandige geen hoge bal.',
+            'Goed speelbaar, maar lob uitsluitend diep over de rechtshandige T2 — weg van de linkshandige T1.',
+            'Een vlakke bal recht op T1 geeft hem een makkelijke forehand-volley.',
+            'Een hoge, zachte bal in het midden is een gratis smash voor beide forehands.'
+          ],
+          solutions: {
+            club: {
+              correctIndex: 1, playableIndices: [0],
+              explanation: 'Tegen R+L blijft een diepe lob op clubniveau veilig, maar mik hem bewust hoog en diep over de rechtshandige T2 (weg van linkshandige T1).',
+              followUp: 'Beweeg synchroon met je maat naar voren en maak een split-step.',
+              target: [8.2, 1.6]
+            },
+            pro: {
+              correctIndex: 0, playableIndices: [1],
+              explanation: 'Met een linkshandige op links kiezen profs nog sneller voor de lage chiquita op de voeten om de smash volledig uit het spel te halen.',
+              followUp: 'Zet direct door naar het net en val de hoge volley aan.',
+              target: [2.8, 6.8]
+            }
+          }
+        }
+      },
+      {
+        id: 'trans_2', source: 'PadelIQ Basis', category: 'Transitie',
+        arrowOrigin: 'jij',
+        context: { height: 'Hoog', balance: 'Stabiel', wall: 'Direct' },
+        situation: 'Je hebt zojuist een perfecte diepe lob gespeeld. Beide tegenstanders draaien zich om en rennen naar hun achterglas.',
+        positions: {
+          jij: [2.8, 17.4], maat: [7.4, 17.4], t1: [2.8, 3.2], t2: [7.6, 2.2],
+          ballStart: [2.8, 16.8], bouncePoint: null, ball: [8.0, 1.5]
+        },
+        options: [
+          'Samen naar het net bewegen',
+          'Achter de servicelijn blijven afwachten',
+          'Alleen zelf naar voren sprinten',
+          'Halverwege in niemandsland stoppen'
+        ],
+        optionFeedback: [
+          'Exact goed: jullie pakken als koppel direct de dominante netpositie.',
+          'Achterin blijven staan geeft al het voordeel van je perfecte lob direct weer weg.',
+          'Alleen naar voren rennen trekt een enorm diagonaal gat open naast je maat.',
+          'Stoppen in niemandsland betekent dat elke return op je voeten landt.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Zodra een goede lob de tegenstander laat draaien, pak je als koppel direct de netpositie. Blijven staan geeft het initiatief meteen weer weg.',
+            followUp: 'Maak een split-step zodra de tegenstander de bal raakt.',
+            target: [2.8, 12.6]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Op elk niveau geldt: na een winnende lob schuif je synchroon als één lijn op naar het net om de aanval over te nemen.',
+            followUp: 'Sluit het midden af en bereid je voor op een mogelijke bajada.',
+            target: [2.8, 12.2]
+          }
+        }
+      },
+      {
+        id: 'trans_3', source: 'PadelIQ Basis', category: 'Transitie',
+        arrowOrigin: 'jij',
+        context: { height: 'Hoog', balance: 'Onder druk', wall: 'Direct' },
+        situation: 'Je staat aan het net, maar je maat wordt overgespeeld met een diepe lob en rent terug naar het achterglas.',
+        positions: {
+          jij: [2.6, 12.4], maat: [7.6, 18.2], t1: [2.8, 7.0], t2: [7.4, 7.0],
+          ballStart: [2.8, 7.0], bouncePoint: null, ball: [8.2, 18.8]
+        },
+        options: [
+          'Direct meezakken achter de servicelijn',
+          'Aan het net blijven om druk te houden',
+          'Naar het midden van het net schuiven',
+          'Naar de kant van je maat rennen'
+        ],
+        optionFeedback: [
+          'Juist: door mee te zakken blijft jullie verdedigingslinie gesloten.',
+          'Alleen aan het net blijven staan maakt je een makkelijk doelwit voor een volley op je lichaam.',
+          'Aan het net naar het midden schuiven laat zowel je eigen lijn als het achterveld open.',
+          'Naar de kant van je maat rennen laat jouw hele helft volledig onverdedigd.'
+        ],
+        solutions: {
+          club: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'In padel beweeg je als één lijn. Als je alleen aan het net blijft staan ontstaat er een groot diagonaal gat en word je op het lichaam uitgespeeld.',
+            followUp: 'Blijf laag en bereid je voor om samen opnieuw op te bouwen.',
+            target: [2.6, 17.8]
+          },
+          pro: {
+            correctIndex: 0, playableIndices: [],
+            explanation: 'Ook profs geven het net direct op zodra de partner wordt overgelobd, zodat ze samen vanuit een gesloten verdedigingslinie kunnen herstarten.',
+            followUp: 'Dek het midden zodra je maat de bal vanuit de hoek terugspeelt.',
+            target: [2.6, 17.8]
+          }
+        }
+      }
+    ];
+
+    /* =========================================================================
+       2. STORAGE, CONSTANTS & STATE
+       ========================================================================= */
+    const STATS_KEY = 'padeliq_stats_v2';
+    const DATASET_KEY = 'padeliq_dataset_v3';
+    const PREFS_KEY = 'padeliq_prefs_v2';
+    const CERTS_KEY = 'padeliq_certs_v1';
+    const CHAPTERS = ['Verdedigen', 'Netspel', 'Glas', 'Transitie', 'Service & Return'];
+    const EXAM_SECONDS = 5.0;
+    const EXAM_MAX_QUESTIONS = 10;
+    const PASS_THRESHOLD_PCT = 75;
+
+    let state = {
+      level: 'club',         // 'club' | 'pro'
+      playerHand: 'right',   // 'right' | 'left'
+      opponentHand: 'RR',    // 'RR' | 'RL' | 'mix'
+      userName: '',
+      dataset: [],
+      sessionMode: 'practice', // 'practice' | 'exam'
+      sessionChapter: null,    // 'Verdedigen' | ... | 'Alle' | 'Fouten'
+      examLevel: 'club',
+      queue: [],
+      currentIndex: 0,
+      activeScenario: null,
+      currentIsRL: false,
+      currentOptions: [],
+      lastSelectedIdx: -1,
+      lastGrade: null,
+      phase: 'idle',         // 'idle' | 'orienting' | 'animating' | 'choosing' | 'answered'
+      isReplaying: false,
+      timerId: null,
+      animFrameId: null,
+      startTime: 0,
+      sessionResults: [],
+      activeCert: null
+    };
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.level === 'club' || p.level === 'pro') state.level = p.level;
+          if (p.playerHand === 'right' || p.playerHand === 'left') state.playerHand = p.playerHand;
+          if (['RR', 'RL', 'mix'].includes(p.opponentHand)) state.opponentHand = p.opponentHand;
+          if (typeof p.userName === 'string') state.userName = p.userName;
+        }
+      } catch (e) {}
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          level: state.level,
+          playerHand: state.playerHand,
+          opponentHand: state.opponentHand,
+          userName: state.userName
+        }));
+      } catch (e) {}
+    }
+
+    function loadDataset() {
+      try {
+        const raw = localStorage.getItem(DATASET_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+    }
+
+    function saveDataset(ds) {
+      try { localStorage.setItem(DATASET_KEY, JSON.stringify(ds)); } catch (e) {}
+    }
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { mistakes: [], totalPlayed: 0, totalPoints: 0, totalTimeMs: 0, byCategory: {} };
+    }
+
+    function saveStats(st) {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function loadCerts() {
+      try {
+        const raw = localStorage.getItem(CERTS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveCert(chapter, certObj) {
+      const all = loadCerts();
+      const prev = all[chapter];
+      if (!prev || certObj.pct >= prev.pct) {
+        all[chapter] = certObj;
+        try { localStorage.setItem(CERTS_KEY, JSON.stringify(all)); } catch (e) {}
+      }
+      return all[chapter];
+    }
+
+    function getPlayableIndices(sol) {
+      if (Array.isArray(sol.playableIndices)) return sol.playableIndices;
+      if (typeof sol.playableIndex === 'number' && sol.playableIndex >= 0) return [sol.playableIndex];
+      return [];
+    }
+
+    function getBallPath(sc) {
+      if (Array.isArray(sc.ballPath) && sc.ballPath.length >= 2) return sc.ballPath;
+      const pts = [];
+      if (sc.positions.ballStart) pts.push(sc.positions.ballStart);
+      if (sc.positions.bouncePoint) pts.push(sc.positions.bouncePoint);
+      if (sc.positions.ball) pts.push(sc.positions.ball);
+      return pts.length >= 2 ? pts : [sc.positions.ball, sc.positions.ball];
+    }
+
+    function toSvg(pt) {
+      return { x: +(10 + pt[0] * 18).toFixed(1), y: +(20 + pt[1] * 18).toFixed(1) };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._tid);
+      el._tid = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    /* =========================================================================
+       3. POSITIE-NORMALISATIE, LINKSHANDIGHEID & R+L TACTIEK
+       ========================================================================= */
+    function describeOpponentFormation(t1, t2) {
+      const y1 = t1[1], y2 = t2[1];
+      const minY = Math.min(y1, y2);
+      const maxY = Math.max(y1, y2);
+
+      // Net = 10.0m, servicelijn = 3.0m, achterglas = 0.0m
+      // Zone per speler: 'back' (< 4.4m), 'mid' (4.4m..6.0m), 'front' (>= 6.0m)
+      const zone = (y) => (y >= 6.0 ? 'front' : y >= 4.4 ? 'mid' : 'back');
+      const z1 = zone(y1);
+      const z2 = zone(y2);
+
+      if (z1 === 'front' && z2 === 'front') {
+        return minY >= 6.8
+          ? 'T1 en T2 staan strak aan het net'
+          : 'T1 en T2 staan voorin richting het net';
+      }
+      if (z1 === 'mid' && z2 === 'mid') {
+        return 'T1 en T2 staan halverwege de baan';
+      }
+      if (z1 === 'back' && z2 === 'back') {
+        return maxY < 2.6
+          ? 'T1 en T2 staan diep achterin bij het achterglas'
+          : 'T1 en T2 staan achterin rond de servicelijn';
+      }
+
+      // Gesplitste opstelling: één speler staat duidelijk verder naar voren dan de ander
+      const frontPlayer = y1 >= y2 ? 'T1' : 'T2';
+      const backPlayer = y1 >= y2 ? 'T2' : 'T1';
+      const backZone = y1 >= y2 ? z2 : z1;
+
+      if (z1 === 'front' || z2 === 'front') {
+        return backZone === 'back'
+          ? `${frontPlayer} staat al voorin richting het net, terwijl ${backPlayer} nog rond de servicelijn staat`
+          : `${frontPlayer} staat voorin richting het net, terwijl ${backPlayer} nog halverwege staat`;
+      }
+
+      return `${frontPlayer} schuift op naar het midden, terwijl ${backPlayer} nog rond de servicelijn staat`;
+    }
+
+    function normalizeOpponentPositionText(sc) {
+      if (!sc || !sc.positions || !Array.isArray(sc.positions.t1) || !Array.isArray(sc.positions.t2)) {
+        return sc;
+      }
+      if (typeof sc.situation !== 'string') return sc;
+
+      const accurateDesc = describeOpponentFormation(sc.positions.t1, sc.positions.t2);
+      const patterns = [
+        /T1 en T2 staan strak aan het net/gi,
+        /T1 en T2 staan scherp aan het net/gi,
+        /T1 en T2 staan halverwege de baan/gi,
+        /T1 en T2 hangen rond de servicelijn/gi,
+        /T1 en T2 staan achterin rond de servicelijn/gi
+      ];
+
+      let updated = sc.situation;
+      for (const re of patterns) {
+        if (re.test(updated)) {
+          updated = updated.replace(re, accurateDesc);
+        }
+      }
+      sc.situation = updated;
+      return sc;
+    }
+
+    function mirrorXPt(pt) {
+      if (!Array.isArray(pt) || pt.length < 2) return pt;
+      return [+(10 - pt[0]).toFixed(1), pt[1]];
+    }
+
+    function swapLeftRightWords(str) {
+      if (typeof str !== 'string') return str;
+      return str
+        .replace(/\blinker\b/g, '__RECHTER__')
+        .replace(/\bLinker\b/g, '__RECHTER_CAP__')
+        .replace(/\brechter\b/g, 'linker')
+        .replace(/\bRechter\b/g, 'Linker')
+        .replace(/__RECHTER__/g, 'rechter')
+        .replace(/__RECHTER_CAP__/g, 'Rechter')
+        .replace(/\blinks\b/g, '__RECHTS__')
+        .replace(/\bLinks\b/g, '__RECHTS_CAP__')
+        .replace(/\brechts\b/g, 'links')
+        .replace(/\bRechts\b/g, 'Links')
+        .replace(/__RECHTS__/g, 'rechts')
+        .replace(/__RECHTS_CAP__/g, 'Rechts');
+    }
+
+    function cloneScenario(sc) {
+      return JSON.parse(JSON.stringify(sc));
+    }
+
+    function mirrorScenarioForLefty(sc) {
+      const copy = cloneScenario(sc);
+      const p = copy.positions;
+      p.jij = mirrorXPt(p.jij);
+      p.maat = mirrorXPt(p.maat);
+      p.t1 = mirrorXPt(p.t1);
+      p.t2 = mirrorXPt(p.t2);
+      p.ball = mirrorXPt(p.ball);
+      if (p.ballStart) p.ballStart = mirrorXPt(p.ballStart);
+      if (p.bouncePoint) p.bouncePoint = mirrorXPt(p.bouncePoint);
+      if (Array.isArray(copy.ballPath)) {
+        copy.ballPath = copy.ballPath.map(mirrorXPt);
+      }
+
+      // Na horizontale spiegeling wisselen T1 en T2 van zijde
+      const tmp = p.t1;
+      p.t1 = p.t2;
+      p.t2 = tmp;
+
+      copy.situation = swapLeftRightWords(copy.situation);
+      copy.options = copy.options.map(swapLeftRightWords);
+      if (Array.isArray(copy.optionFeedback)) {
+        copy.optionFeedback = copy.optionFeedback.map(swapLeftRightWords);
+      }
+      for (const lvl of ['club', 'pro']) {
+        const sol = copy.solutions[lvl];
+        if (!sol) continue;
+        sol.explanation = swapLeftRightWords(sol.explanation);
+        if (sol.followUp) sol.followUp = swapLeftRightWords(sol.followUp);
+        if (Array.isArray(sol.target)) sol.target = mirrorXPt(sol.target);
+      }
+      return copy;
+    }
+
+    function applyRLTactics(sc) {
+      const copy = cloneScenario(sc);
+
+      // Gebruik expliciete rlOverride indien aanwezig in het scenario
+      if (copy.rlOverride) {
+        const ov = copy.rlOverride;
+        if (ov.situationNote) copy.situation = `${copy.situation} ${ov.situationNote}`;
+        if (Array.isArray(ov.optionFeedback)) copy.optionFeedback = ov.optionFeedback;
+        for (const lvl of ['club', 'pro']) {
+          if (ov.solutions && ov.solutions[lvl]) {
+            copy.solutions[lvl] = { ...copy.solutions[lvl], ...ov.solutions[lvl] };
+          }
+        }
+        return copy;
+      }
+
+      // Automatische tactische R+L vertaling voor geïmporteerde JSON-datasets (2x FH in het midden)
+      copy.situation += ' Let op: tegenstander op links is linkshandig (twee forehands in het midden).';
+      const midOptIdx = copy.options.findIndex(o => /door het midden|midden/i.test(o));
+      const sideOptIdx = copy.options.findIndex(o => /zijhek|zijwand|zijhoek|hoek|voeten|chiquita/i.test(o));
+
+      if (midOptIdx !== -1 && sideOptIdx !== -1) {
+        for (const lvl of ['club', 'pro']) {
+          const sol = copy.solutions[lvl];
+          if (sol.correctIndex === midOptIdx) {
+            sol.correctIndex = sideOptIdx;
+            sol.playableIndices = [midOptIdx];
+            sol.explanation = 'Tegen R+L liggen er twee sterke forehands in het midden. Kies daarom liever voor de buitenkant/zijhek of de voeten om de dubbele forehand te ontwijken.';
+            const goRight = copy.positions.jij[0] < 5;
+            sol.target = [goRight ? 9.1 : 0.9, sol.target[1]];
+          }
+        }
+        if (Array.isArray(copy.optionFeedback)) {
+          copy.optionFeedback[midOptIdx] = 'Tegen R+L staan er twee forehands in het midden klaar — risicovoller dan tegen R+R.';
+        }
+      }
+      return copy;
+    }
+
+    function prepareScenarioForPlay(rawSc) {
+      let sc = normalizeOpponentPositionText(cloneScenario(rawSc));
+
+      // Bepaal of deze ronde tegen R+L is
+      let isRL = false;
+      if (state.opponentHand === 'RL') isRL = true;
+      else if (state.opponentHand === 'mix') isRL = Math.random() < 0.5;
+      state.currentIsRL = isRL;
+
+      if (isRL) {
+        sc = applyRLTactics(sc);
+      }
+      if (state.playerHand === 'left') {
+        sc = mirrorScenarioForLefty(sc);
+      }
+      return sc;
+    }
+
+    /* =========================================================================
+       4. INITIALISATIE & UI-CONTROLS
+       ========================================================================= */
+    function init() {
+      loadPrefs();
+      state.dataset = loadDataset().map(normalizeOpponentPositionText);
+      updateLevelUI();
+      updateHandButtonsUI();
+      updateHomeUI();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSettingsModal();
+          closeStatsModal();
+          closeCertModal();
+          return;
+        }
+
+        const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+        const anyModal = !document.getElementById('stats-modal').classList.contains('hidden') ||
+                         !document.getElementById('settings-modal').classList.contains('hidden') ||
+                         !document.getElementById('cert-modal').classList.contains('hidden');
+        if (!gameVisible || anyModal) return;
+
+        if (state.phase === 'orienting' && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          launchExamBall();
+        } else if (state.phase === 'choosing' && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          if (idx < state.currentOptions.length) handleAnswer(idx);
+        } else if (state.phase === 'answered' && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          nextScenario();
+        } else if (e.key === 'r' || e.key === 'R') {
+          replayBallIfAllowed();
+        }
+      });
+    }
+
+    function setLevel(lvl) {
+      // Tijdens een actieve toets-vraag blijft het gekozen examenniveau vergrendeld tot na antwoord
+      const inGame = !document.getElementById('screen-game').classList.contains('hidden');
+      if (inGame && state.sessionMode === 'exam' && state.phase !== 'answered') {
+        showToast('Niveau staat vast tijdens de toetsvraag');
+        return;
+      }
+
+      state.level = lvl;
+      savePrefs();
+      updateLevelUI();
+
+      if (inGame && state.phase === 'answered' && state.activeScenario) {
+        const sol = state.activeScenario.solutions[state.level];
+        drawSolutionArrows(state.activeScenario);
+        populateCompareBlock(state.activeScenario, state.lastGrade);
+        styleButtonsAfterAnswer(sol, state.lastSelectedIdx, state.lastGrade, true);
+      }
+    }
+
+    function updateLevelUI() {
+      const isClub = state.level === 'club';
+      const activeClub = 'bg-lime-400 text-slate-950 shadow-sm font-extrabold';
+      const activePro = 'bg-amber-400 text-slate-950 shadow-sm font-extrabold';
+      const inactive = 'text-slate-400 hover:text-white font-semibold';
+
+      document.getElementById('level-btn-club').className = `px-3.5 py-1.5 rounded-lg text-xs tactile ${isClub ? activeClub : inactive}`;
+      document.getElementById('level-btn-pro').className = `px-3.5 py-1.5 rounded-lg text-xs tactile ${!isClub ? activePro : inactive}`;
+
+      document.getElementById('mob-level-club').className = `flex-1 py-2 rounded-lg text-xs tactile ${isClub ? activeClub : inactive}`;
+      document.getElementById('mob-level-pro').className = `flex-1 py-2 rounded-lg text-xs tactile ${!isClub ? activePro : inactive}`;
+
+      document.getElementById('game-level-club').className = `px-2.5 py-1 rounded-md text-[11px] tactile ${isClub ? activeClub : inactive}`;
+      document.getElementById('game-level-pro').className = `px-2.5 py-1 rounded-md text-[11px] tactile ${!isClub ? activePro : inactive}`;
+
+      const hl = document.getElementById('home-level-highlight');
+      if (hl) {
+        hl.textContent = isClub ? 'Clubniveau' : 'Profniveau';
+        hl.className = isClub ? 'text-lime-400' : 'text-amber-400';
+      }
+    }
+
+    function setPlayerHand(hand) {
+      state.playerHand = hand;
+      savePrefs();
+      updateHandButtonsUI();
+    }
+
+    function setOpponentHand(opp) {
+      state.opponentHand = opp;
+      savePrefs();
+      updateHandButtonsUI();
+    }
+
+    function updateHandButtonsUI() {
+      const active = 'bg-white text-slate-950 font-extrabold shadow-sm';
+      const inactive = 'text-slate-400 hover:text-white font-semibold';
+
+      document.getElementById('hand-btn-right').className = `px-3 py-1.5 rounded-lg text-xs tactile ${state.playerHand === 'right' ? active : inactive}`;
+      document.getElementById('hand-btn-left').className = `px-3 py-1.5 rounded-lg text-xs tactile ${state.playerHand === 'left' ? active : inactive}`;
+
+      ['RR', 'RL', 'mix'].forEach(key => {
+        document.getElementById(`opp-btn-${key}`).className =
+          `px-2.5 py-1.5 rounded-lg text-xs tactile ${state.opponentHand === key ? active : inactive}`;
+      });
+    }
+
+    function toggleScoringHelp() {
+      const card = document.getElementById('scoring-help-card');
+      const btn = document.getElementById('btn-scoring-help');
+      const wasHidden = card.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!wasHidden));
+    }
+
+    function updateHomeUI() {
+      const certs = loadCerts();
+      const earnedCount = CHAPTERS.filter(c => Boolean(certs[c])).length;
+      document.getElementById('home-cert-summary').textContent = `${earnedCount} / ${CHAPTERS.length} certificaten behaald`;
+      document.getElementById('free-all-count').textContent = `(${state.dataset.length})`;
+
+      const stats = loadStats();
+      const insight = document.getElementById('home-insight-line');
+      if (stats.totalPlayed > 0) {
+        const pct = Math.round((stats.totalPoints / (stats.totalPlayed * 2)) * 100);
+        insight.textContent = `Totaal ${stats.totalPlayed} situaties gespeeld (${pct}% score). Oefen zonder tijd of haal je certificaat in de 5s-toets.`;
+      } else {
+        insight.textContent = 'Oefen rustig zonder tijdsdruk of doe de officiële hoofdstuk-toets (eerst oriënteren, daarna 5s kiezen) voor je certificaat.';
+      }
+
+      // Render 4 Hoofdstuk-kaarten met Oefenen + Toets (5s) + Certificaat
+      const grid = document.getElementById('chapters-grid');
+      grid.innerHTML = '';
+      CHAPTERS.forEach(chap => {
+        const items = state.dataset.filter(s => s.category === chap);
+        const catStat = stats.byCategory[chap];
+        const catPct = catStat && catStat.played > 0 ? Math.round((catStat.points / (catStat.played * 2)) * 100) : null;
+        const cert = certs[chap];
+        const examCount = Math.min(EXAM_MAX_QUESTIONS, items.length);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-surface-card border border-white/[0.08] p-4 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h4 class="text-base font-extrabold text-white">${chap}</h4>
+                <span class="text-[11px] font-semibold text-slate-400">${items.length} situaties</span>
+              </div>
+              ${cert
+                ? `<button onclick="openCertModal('${chap}')" class="px-2.5 py-1 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold tactile">★ Certificaat (${cert.pct}%)</button>`
+                : (catPct !== null
+                    ? `<span class="text-[11px] font-bold text-slate-400 tabular-nums">Score: ${catPct}%</span>`
+                    : `<span class="text-[11px] text-slate-500">Nog niet behaald</span>`)}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="startChapterPractice('${chap}')" ${items.length === 0 ? 'disabled' : ''}
+                    class="py-2.5 px-3 rounded-xl bg-surface-subtle hover:bg-slate-700 border border-white/[0.08] text-white text-xs font-bold tactile disabled:opacity-40">
+              Oefenen
+            </button>
+            <button onclick="startChapterExam('${chap}')" ${items.length === 0 ? 'disabled' : ''}
+                    class="py-2.5 px-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-extrabold tactile disabled:opacity-40">
+              Toets 5s (${examCount})
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const validMistakes = stats.mistakes.filter(id => state.dataset.some(s => s.id === id));
+      const btnM = document.getElementById('btn-mistakes-mode');
+      document.getElementById('mistakes-badge').textContent = `${validMistakes.length} open`;
+      if (validMistakes.length === 0) {
+        btnM.disabled = true;
+        document.getElementById('mistakes-subtext').textContent = 'Geen openstaande fouten · Zonder tijd';
+      } else {
+        btnM.disabled = false;
+        document.getElementById('mistakes-subtext').textContent = `Herhaal je ${validMistakes.length} lastigste situaties · Zonder tijd`;
+      }
+    }
+
+    function showScreen(id) {
+      ['screen-start', 'screen-game', 'screen-end'].forEach(s => document.getElementById(s).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+
+      const inGame = id === 'screen-game';
+      document.getElementById('header-main').classList.toggle('hidden', inGame);
+      document.getElementById('header-game').classList.toggle('hidden', !inGame);
+    }
+
+    function goHome() {
+      stopAllTimers();
+      state.phase = 'idle';
+      updateHomeUI();
+      showScreen('screen-start');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =========================================================================
+       5. SESSIE-STARTERS (OEFENEN VS. TOETS 5S)
+       ========================================================================= */
+    function startChapterPractice(chapter) {
+      const list = state.dataset.filter(s => s.category === chapter);
+      if (list.length === 0) return;
+      beginSession('practice', chapter, shuffle(list));
+    }
+
+    function startChapterExam(chapter) {
+      const list = state.dataset.filter(s => s.category === chapter);
+      if (list.length === 0) return;
+      const examQueue = shuffle(list).slice(0, EXAM_MAX_QUESTIONS);
+      beginSession('exam', chapter, examQueue);
+    }
+
+    function startFreeAll() {
+      if (state.dataset.length === 0) return;
+      beginSession('practice', 'Alle', shuffle(state.dataset));
+    }
+
+    function startMistakes() {
+      const stats = loadStats();
+      const list = state.dataset.filter(s => stats.mistakes.includes(s.id));
+      if (list.length === 0) { goHome(); return; }
+      beginSession('practice', 'Fouten', shuffle(list));
+    }
+
+    function startWeakestPractice() {
+      const stats = loadStats();
+      let weakest = null;
+      let lowest = 101;
+      CHAPTERS.forEach(c => {
+        const st = stats.byCategory[c];
+        if (!st || st.played < 1) return;
+        const pct = Math.round((st.points / (st.played * 2)) * 100);
+        if (pct < lowest) { lowest = pct; weakest = c; }
+      });
+      if (weakest) startChapterPractice(weakest);
+    }
+
+    function restartLastSession() {
+      if (state.sessionChapter === 'Fouten') startMistakes();
+      else if (state.sessionChapter === 'Alle') startFreeAll();
+      else if (state.sessionMode === 'exam') startChapterExam(state.sessionChapter);
+      else startChapterPractice(state.sessionChapter || 'Verdedigen');
+    }
+
+    function beginSession(mode, chapter, queue) {
+      stopAllTimers();
+      state.sessionMode = mode;
+      state.sessionChapter = chapter;
+      state.examLevel = state.level;
+      state.queue = queue;
+      state.currentIndex = 0;
+      state.sessionResults = [];
+      showScreen('screen-game');
+      loadScenario();
+    }
+
+    /* =========================================================================
+       6. SPELVERLOOP (TWEEFASEN-TOETS, CONTEXT-PILLS, ANIMATIE & FEEDBACK)
+       ========================================================================= */
+    function formatOptionHtml(text) {
+      const splitTokens = [' op ', ' over ', ' door ', ' met ', ' naar ', ' via ', ' vanaf ', ' vanuit ', ' uit ', ' in ', ' achter ', ' voor ', ' + ', ' en ', ' recht ', ' strak ', ' net ', ' tot '];
+      let bestIdx = -1;
+      for (const tok of splitTokens) {
+        const idx = text.indexOf(tok);
+        if (idx >= 8 && (bestIdx === -1 || idx < bestIdx)) bestIdx = idx;
+      }
+      if (bestIdx !== -1 && bestIdx < text.length - 4) {
+        const head = text.slice(0, bestIdx).trim();
+        const tail = text.slice(bestIdx).trim();
+        return `<span class="font-bold text-inherit">${head}</span> <span class="font-normal opacity-75">${tail}</span>`;
+      }
+      return `<span class="font-bold text-inherit">${text}</span>`;
+    }
+
+    function renderContextPills(sc) {
+      const row = document.getElementById('context-pills-row');
+      const hVal = sc.context.height || 'Heuphoogte';
+      const bVal = sc.context.balance || 'Stabiel';
+      const wVal = sc.context.wall || sc.context.bounce || 'Direct';
+
+      const isLow = /laag|knie/i.test(hVal);
+      const isHigh = /hoog|schouder/i.test(hVal);
+      const isOffBal = /uit balans/i.test(bVal);
+      const isPressure = /druk/i.test(bVal);
+      const isDoubleWall = /dubbel/i.test(wVal);
+      const isWall = /glas/i.test(wVal);
+
+      const pillStyle = (severity) => {
+        if (severity === 'danger') return 'bg-rose-500/20 border-rose-400/60 text-rose-100';
+        if (severity === 'warn') return 'bg-amber-500/20 border-amber-400/60 text-amber-100';
+        if (severity === 'info') return 'bg-sky-500/15 border-sky-400/40 text-sky-100';
+        return 'bg-surface-card border-white/[0.08] text-slate-200';
+      };
+
+      const hSev = isLow ? 'warn' : isHigh ? 'info' : 'neutral';
+      const bSev = isOffBal ? 'danger' : isPressure ? 'warn' : 'neutral';
+      const wSev = isDoubleWall ? 'warn' : isWall ? 'info' : 'neutral';
+
+      const iconHeight = `<svg class="w-3.5 h-3.5 shrink-0 ${isLow ? 'text-amber-300' : isHigh ? 'text-sky-300' : 'text-slate-400'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/></svg>`;
+      const iconBalance = isOffBal || isPressure
+        ? `<svg class="w-3.5 h-3.5 shrink-0 ${isOffBal ? 'text-rose-300' : 'text-amber-300'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`
+        : `<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+      const iconWall = `<svg class="w-3.5 h-3.5 shrink-0 ${isWall ? 'text-cyan-300' : 'text-slate-400'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`;
+
+      row.innerHTML = `
+        <div class="rounded-xl border px-2.5 py-2 flex items-center gap-2 ${pillStyle(hSev)}">
+          ${iconHeight}
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider opacity-70 font-bold leading-none">Hoogte</div>
+            <div class="text-xs font-extrabold truncate mt-0.5">${hVal}</div>
+          </div>
+        </div>
+        <div class="rounded-xl border px-2.5 py-2 flex items-center gap-2 ${pillStyle(bSev)}">
+          ${iconBalance}
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider opacity-70 font-bold leading-none">Balans</div>
+            <div class="text-xs font-extrabold truncate mt-0.5">${bVal}</div>
+          </div>
+        </div>
+        <div class="rounded-xl border px-2.5 py-2 flex items-center gap-2 ${pillStyle(wSev)}">
+          ${iconWall}
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider opacity-70 font-bold leading-none">Balverloop</div>
+            <div class="text-xs font-extrabold truncate mt-0.5">${wVal}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function loadScenario() {
+      stopAllTimers();
+      state.lastSelectedIdx = -1;
+      state.lastGrade = null;
+
+      const rawSc = state.queue[state.currentIndex];
+      const sc = prepareScenarioForPlay(rawSc);
+      state.activeScenario = sc;
+      state.currentOptions = shuffle(sc.options.map((text, origIndex) => ({ text, origIndex })));
+
+      // Reset UI
+      document.getElementById('feedback-card').classList.add('hidden');
+      document.getElementById('option-feedback-box').classList.add('hidden');
+      document.getElementById('next-btn-wrap').classList.add('hidden');
+      document.getElementById('legend-primary-wrap').classList.add('hidden');
+      document.getElementById('legend-secondary-wrap').classList.add('hidden');
+      document.getElementById('svg-ideal-layer').innerHTML = '';
+      document.getElementById('svg-bounce-layer').innerHTML = '';
+      document.getElementById('svg-incoming-layer').innerHTML = '';
+      document.getElementById('svg-ball-layer').innerHTML = '';
+      document.getElementById('svg-incoming-layer').style.opacity = '1';
+
+      // R+L pil onder de baan
+      document.getElementById('legend-rl-pill').classList.toggle('hidden', !state.currentIsRL);
+
+      // Header-pills
+      const modePill = document.getElementById('game-mode-pill');
+      if (state.sessionMode === 'exam') {
+        modePill.textContent = 'Toets 5s';
+        modePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-amber-400/20 text-amber-300 border border-amber-400/35 shrink-0';
+      } else {
+        modePill.textContent = 'Oefenen';
+        modePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-white/[0.08] text-slate-200 shrink-0';
+      }
+      document.getElementById('category-badge').textContent = sc.category;
+      document.getElementById('progress-text').textContent = `${state.currentIndex + 1} / ${state.queue.length}`;
+
+      // Context-pills & situatie
+      renderContextPills(sc);
+      document.getElementById('situation-text').textContent = sc.situation;
+
+      // Render spelers (incl. L-badges en waarschuwingsgloed)
+      renderPlayers(sc);
+
+      // Render 4 keuzeknoppen (aanvankelijk gedimd)
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      state.currentOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `opt-btn-${idx}`;
+        btn.disabled = true;
+        btn.onclick = () => handleAnswer(idx);
+        btn.className = 'w-full text-left px-3.5 py-2.5 sm:py-3 rounded-xl bg-surface-card/60 border border-white/[0.06] text-slate-400 text-xs sm:text-sm flex items-center gap-3 opacity-35 cursor-not-allowed tactile';
+        btn.innerHTML = `
+          <span class="opt-num w-6 h-6 rounded-lg bg-white/[0.05] text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="flex-1 leading-snug">${formatOptionHtml(opt.text)}</span>
+          <span class="opt-badge hidden shrink-0 text-[11px] font-black px-2 py-0.5 rounded-md"></span>
+        `;
+        container.appendChild(btn);
+      });
+
+      const tDisp = document.getElementById('timer-display');
+      const tBarWrap = document.getElementById('timer-bar-container');
+      const tBar = document.getElementById('timer-bar');
+      const waitEl = document.getElementById('legend-waiting');
+      const orientWrap = document.getElementById('orient-action-wrap');
+
+      if (state.sessionMode === 'exam') {
+        // FASE 1 VAN TOETS: Eerst rustig oriënteren zonder timer!
+        state.phase = 'orienting';
+        orientWrap.classList.remove('hidden');
+        document.getElementById('btn-replay').disabled = true;
+
+        tDisp.classList.remove('hidden');
+        tDisp.textContent = `${EXAM_SECONDS.toFixed(1)}s`;
+        tDisp.className = 'text-xs font-extrabold tabular-nums text-slate-400';
+
+        tBarWrap.classList.remove('hidden');
+        tBar.style.width = '100%';
+        tBar.className = 'h-full bg-slate-600 rounded-full';
+
+        waitEl.classList.remove('hidden');
+        waitEl.textContent = 'Oriënteer op de baan';
+
+        // Toon bal op startpunt zodat je ziet waar de slag vandaan komt
+        const pathPts = getBallPath(sc).map(toSvg);
+        const startPt = pathPts[0];
+        document.getElementById('svg-ball-layer').innerHTML = `
+          <circle cx="${startPt.x}" cy="${startPt.y}" r="8" fill="url(#ballHaloGrad)" class="ball-halo"/>
+          <circle cx="${startPt.x}" cy="${startPt.y}" r="4.6" fill="#FACC15" stroke="#0F172A" stroke-width="1"/>
+        `;
+      } else {
+        // OEFENMODUS: Direct bal afspelen, geen timer
+        state.phase = 'animating';
+        orientWrap.classList.add('hidden');
+        tDisp.classList.add('hidden');
+        tBarWrap.classList.add('hidden');
+        document.getElementById('btn-replay').disabled = true;
+
+        waitEl.classList.remove('hidden');
+        waitEl.textContent = 'Lees de balbaan...';
+
+        animateIncomingBall(sc, () => {
+          if (state.phase !== 'animating') return;
+          activateChoices();
+        });
+      }
+    }
+
+    function launchExamBall() {
+      if (state.phase !== 'orienting') return;
+      state.phase = 'animating';
+      document.getElementById('orient-action-wrap').classList.add('hidden');
+      document.getElementById('legend-waiting').textContent = 'Bal onderweg...';
+
+      animateIncomingBall(state.activeScenario, () => {
+        if (state.phase !== 'animating') return;
+        activateChoices();
+        startExamTimer();
+      });
+    }
+
+    function activateChoices() {
+      state.phase = 'choosing';
+      state.startTime = performance.now();
+
+      const waitEl = document.getElementById('legend-waiting');
+      waitEl.classList.remove('hidden');
+      waitEl.textContent = state.sessionMode === 'exam' ? 'Kies binnen 5s!' : 'Kies de beste slag';
+      document.getElementById('btn-replay').disabled = (state.sessionMode === 'exam');
+
+      state.currentOptions.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        if (!btn) return;
+        btn.disabled = false;
+        btn.className = 'w-full text-left px-3.5 py-2.5 sm:py-3 rounded-xl bg-surface-card hover:bg-surface-subtle border border-white/[0.1] hover:border-white/25 text-slate-100 text-xs sm:text-sm flex items-center gap-3 shadow-sm cursor-pointer tactile';
+        btn.querySelector('.opt-num').className = 'opt-num w-6 h-6 rounded-lg bg-white/[0.07] text-slate-300 text-xs font-bold flex items-center justify-center shrink-0';
+      });
+    }
+
+    function replayBallIfAllowed() {
+      if (state.isReplaying) return;
+      const canReplay = state.phase === 'answered' || (state.phase === 'choosing' && state.sessionMode === 'practice');
+      if (!canReplay || !state.activeScenario) return;
+
+      state.isReplaying = true;
+      const incomingLayer = document.getElementById('svg-incoming-layer');
+      const prevOpacity = incomingLayer.style.opacity;
+      incomingLayer.style.opacity = '1';
+      document.getElementById('svg-bounce-layer').innerHTML = '';
+
+      animateIncomingBall(state.activeScenario, () => {
+        state.isReplaying = false;
+        if (state.phase === 'answered') incomingLayer.style.opacity = prevOpacity || '0.2';
+      });
+    }
+
+    function animateIncomingBall(sc, onComplete) {
+      const pathPts = getBallPath(sc).map(toSvg);
+      const incomingLayer = document.getElementById('svg-incoming-layer');
+      const bounceLayer = document.getElementById('svg-bounce-layer');
+      const ballLayer = document.getElementById('svg-ball-layer');
+
+      const h = (sc.context.height || '').toLowerCase();
+      const isHigh = h.includes('hoog') || h.includes('schouder');
+      const isLow = h.includes('laag') || h.includes('knie');
+      const baseR = isHigh ? 5.6 : isLow ? 4.2 : 4.8;
+      const shadowOffset = isHigh ? 5.5 : isLow ? 1.5 : 3.2;
+
+      const segs = [];
+      let totalLen = 0;
+      for (let i = 0; i < pathPts.length - 1; i++) {
+        const len = Math.hypot(pathPts[i + 1].x - pathPts[i].x, pathPts[i + 1].y - pathPts[i].y);
+        segs.push({ a: pathPts[i], b: pathPts[i + 1], len, start: totalLen });
+        totalLen += len;
+      }
+      totalLen = Math.max(1, totalLen);
+
+      const duration = 650;
+      const t0 = performance.now();
+      const triggeredBounces = new Set();
+
+      function step(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        const dist = t * totalLen;
+
+        let cx = pathPts[pathPts.length - 1].x;
+        let cy = pathPts[pathPts.length - 1].y;
+        let trail = `M ${pathPts[0].x} ${pathPts[0].y}`;
+
+        for (let i = 0; i < segs.length; i++) {
+          const s = segs[i];
+          if (dist >= s.start + s.len) {
+            trail += ` L ${s.b.x} ${s.b.y}`;
+            if (i < segs.length - 1 && !triggeredBounces.has(i)) {
+              triggeredBounces.add(i);
+              bounceLayer.innerHTML += `<circle cx="${s.b.x}" cy="${s.b.y}" r="4" fill="none" stroke="#38BDF8" class="bounce-ring"/>`;
+            }
+          } else {
+            const lt = s.len > 0 ? (dist - s.start) / s.len : 1;
+            cx = s.a.x + (s.b.x - s.a.x) * lt;
+            cy = s.a.y + (s.b.y - s.a.y) * lt;
+            trail += ` L ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+            break;
+          }
+        }
+
+        const arc = Math.sin(t * Math.PI) * (isHigh ? 1.8 : isLow ? 0.3 : 0.9);
+        const r = (baseR + arc * 0.45).toFixed(1);
+        const sx = (cx + shadowOffset + arc).toFixed(1);
+        const sy = (cy + shadowOffset + arc).toFixed(1);
+
+        incomingLayer.innerHTML = `<path d="${trail}" fill="none" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" opacity="0.8"/>`;
+        ballLayer.innerHTML = `
+          <circle cx="${sx}" cy="${sy}" r="${r}" fill="#020617" opacity="0.4"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(Number(r) * 2.2).toFixed(1)}" fill="url(#ballHaloGrad)" class="ball-halo"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="#FACC15" stroke="#0F172A" stroke-width="1"/>
+        `;
+
+        if (t < 1) {
+          state.animFrameId = requestAnimationFrame(step);
+        } else {
+          incomingLayer.innerHTML = `<path d="${trail}" fill="none" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" marker-end="url(#arrow-incoming)"/>`;
+          onComplete();
+        }
+      }
+
+      state.animFrameId = requestAnimationFrame(step);
+    }
+
+    function startExamTimer() {
+      const display = document.getElementById('timer-display');
+      const bar = document.getElementById('timer-bar');
+      const totalMs = EXAM_SECONDS * 1000;
+
+      function tick() {
+        if (state.phase !== 'choosing') return;
+        const elapsed = performance.now() - state.startTime;
+        const remaining = Math.max(0, totalMs - elapsed);
+        const pct = (remaining / totalMs) * 100;
+
+        display.textContent = `${(remaining / 1000).toFixed(1)}s`;
+        bar.style.width = `${pct}%`;
+
+        if (pct > 45) {
+          bar.className = 'h-full bg-lime-400 rounded-full';
+          display.className = 'text-xs font-extrabold tabular-nums text-lime-400';
+        } else if (pct > 25) {
+          bar.className = 'h-full bg-amber-400 rounded-full';
+          display.className = 'text-xs font-extrabold tabular-nums text-amber-400';
+        } else {
+          bar.className = 'h-full bg-rose-500 rounded-full';
+          display.className = 'text-xs font-extrabold tabular-nums text-rose-400';
+        }
+
+        if (remaining <= 0) handleTimeout();
+        else state.timerId = requestAnimationFrame(tick);
+      }
+
+      state.timerId = requestAnimationFrame(tick);
+    }
+
+    function stopAllTimers() {
+      if (state.timerId) { cancelAnimationFrame(state.timerId); state.timerId = null; }
+      if (state.animFrameId) { cancelAnimationFrame(state.animFrameId); state.animFrameId = null; }
+      state.isReplaying = false;
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (state.phase !== 'choosing') return;
+      state.phase = 'answered';
+      state.lastSelectedIdx = selectedIdx;
+      stopAllTimers();
+
+      const elapsedMs = performance.now() - state.startTime;
+      const sc = state.activeScenario;
+      const sol = sc.solutions[state.level];
+      const chosenOrig = state.currentOptions[selectedIdx].origIndex;
+      const playables = getPlayableIndices(sol);
+
+      let grade = 'wrong';
+      let points = 0;
+      if (chosenOrig === sol.correctIndex) {
+        grade = 'optimal'; points = 2;
+      } else if (playables.includes(chosenOrig)) {
+        grade = 'playable'; points = 1;
+      }
+
+      state.lastGrade = grade;
+      document.getElementById('btn-replay').disabled = false;
+      styleButtonsAfterAnswer(sol, selectedIdx, grade, false);
+      recordResult(sc, points, elapsedMs);
+      showFeedback(sc, grade, points, elapsedMs);
+    }
+
+    function handleTimeout() {
+      if (state.phase !== 'choosing') return;
+      state.phase = 'answered';
+      state.lastSelectedIdx = -1;
+      state.lastGrade = 'timeout';
+      stopAllTimers();
+
+      const elapsedMs = EXAM_SECONDS * 1000;
+      const sc = state.activeScenario;
+      const sol = sc.solutions[state.level];
+
+      document.getElementById('btn-replay').disabled = false;
+      styleButtonsAfterAnswer(sol, -1, 'timeout', false);
+      recordResult(sc, 0, elapsedMs);
+      showFeedback(sc, 'timeout', 0, elapsedMs);
+    }
+
+    function styleButtonsAfterAnswer(sol, selectedIdx, grade, isLevelSwitch) {
+      const playables = getPlayableIndices(sol);
+
+      state.currentOptions.forEach((opt, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+
+        const badge = btn.querySelector('.opt-badge');
+        const isOpt = opt.origIndex === sol.correctIndex;
+        const isPlay = playables.includes(opt.origIndex);
+        const isChosen = idx === selectedIdx;
+
+        if (!isOpt && !isPlay && !isChosen) {
+          btn.classList.add('hidden');
+          return;
+        }
+        btn.classList.remove('hidden');
+
+        if (isOpt) {
+          btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/80 text-emerald-100 text-xs sm:text-sm flex items-center gap-2.5';
+          badge.className = 'opt-badge shrink-0 text-[11px] font-black px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950';
+          badge.textContent = '+2';
+        } else if (isChosen && !isPlay) {
+          const shakeCls = !isLevelSwitch && grade === 'wrong' ? ' animate-shake' : '';
+          btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/80 text-rose-100 text-xs sm:text-sm flex items-center gap-2.5${shakeCls}`;
+          badge.className = 'opt-badge shrink-0 text-[11px] font-black px-2 py-0.5 rounded-md bg-rose-500 text-white';
+          badge.textContent = '0';
+        } else if (isPlay) {
+          btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl ${isChosen ? 'bg-amber-500/20 border-amber-400' : 'bg-amber-500/10 border-amber-400/35'} border text-amber-100 text-xs sm:text-sm flex items-center gap-2.5`;
+          badge.className = 'opt-badge shrink-0 text-[11px] font-black px-2 py-0.5 rounded-md bg-amber-400 text-slate-950';
+          badge.textContent = '+1';
+        }
+      });
+    }
+
+    function recordResult(sc, points, timeMs) {
+      state.sessionResults.push({ id: sc.id, category: sc.category, points, timeMs });
+
+      const stats = loadStats();
+      stats.totalPlayed += 1;
+      stats.totalPoints += points;
+      stats.totalTimeMs += timeMs;
+
+      if (!stats.byCategory[sc.category]) {
+        stats.byCategory[sc.category] = { played: 0, points: 0, timeMs: 0 };
+      }
+      stats.byCategory[sc.category].played += 1;
+      stats.byCategory[sc.category].points += points;
+      stats.byCategory[sc.category].timeMs += timeMs;
+
+      if (points === 2) {
+        stats.mistakes = stats.mistakes.filter(id => id !== sc.id);
+      } else if (points === 0 && !stats.mistakes.includes(sc.id)) {
+        stats.mistakes.push(sc.id);
+      }
+      saveStats(stats);
+    }
+
+    function showFeedback(sc, grade, points, timeMs) {
+      document.getElementById('svg-incoming-layer').style.opacity = '0.2';
+
+      drawSolutionArrows(sc);
+      populateOptionFeedback(sc, grade);
+      populateCompareBlock(sc, grade);
+
+      const card = document.getElementById('feedback-card');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const ptsEl = document.getElementById('feedback-points');
+
+      card.classList.remove('hidden');
+      document.getElementById('next-btn-wrap').classList.remove('hidden');
+
+      if (grade === 'optimal') {
+        card.className = 'rounded-2xl border border-emerald-500/35 bg-emerald-950/30 p-3.5 sm:p-4 shadow-xl animate-fade-up space-y-3';
+        icon.className = 'w-6 h-6 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-xs font-black';
+        icon.textContent = '✓';
+        title.className = 'font-extrabold text-sm sm:text-base text-emerald-300';
+        title.textContent = 'Optimaal';
+        ptsEl.className = 'text-xs font-black px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300';
+        ptsEl.textContent = '+2 pt';
+      } else if (grade === 'playable') {
+        card.className = 'rounded-2xl border border-amber-500/35 bg-amber-950/25 p-3.5 sm:p-4 shadow-xl animate-fade-up space-y-3';
+        icon.className = 'w-6 h-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs font-black';
+        icon.textContent = '~';
+        title.className = 'font-extrabold text-sm sm:text-base text-amber-300';
+        title.textContent = 'Speelbaar / Risicovol';
+        ptsEl.className = 'text-xs font-black px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300';
+        ptsEl.textContent = '+1 pt';
+      } else {
+        card.className = 'rounded-2xl border border-rose-500/35 bg-rose-950/30 p-3.5 sm:p-4 shadow-xl animate-fade-up space-y-3';
+        icon.className = 'w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-black';
+        icon.textContent = grade === 'timeout' ? '⏱' : '✕';
+        title.className = 'font-extrabold text-sm sm:text-base text-rose-300';
+        title.textContent = grade === 'timeout' ? 'Tijd op' : 'Tactische fout';
+        ptsEl.className = 'text-xs font-black px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300';
+        ptsEl.textContent = '0 pt';
+      }
+
+      document.getElementById('feedback-time').textContent = `${(timeMs / 1000).toFixed(2)}s`;
+      const isLast = state.currentIndex === state.queue.length - 1;
+      document.getElementById('btn-next').querySelector('span').textContent =
+        isLast ? (state.sessionMode === 'exam' ? 'Bekijk toetsuitslag' : 'Bekijk eindscore') : 'Volgende situatie';
+    }
+
+    function populateOptionFeedback(sc, grade) {
+      const box = document.getElementById('option-feedback-box');
+      const label = document.getElementById('option-feedback-label');
+      const textEl = document.getElementById('option-feedback-text');
+
+      if (grade === 'optimal' || state.lastSelectedIdx < 0 || !Array.isArray(sc.optionFeedback)) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const chosenOrig = state.currentOptions[state.lastSelectedIdx].origIndex;
+      const reason = sc.optionFeedback[chosenOrig];
+      if (!reason) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      if (grade === 'wrong') {
+        box.className = 'rounded-xl p-3 border border-rose-500/35 bg-rose-950/45 text-rose-100 text-xs leading-relaxed';
+        label.className = 'text-[11px] font-extrabold uppercase tracking-wider text-rose-300 mb-1';
+        label.textContent = 'Waarom dit niet werkt';
+      } else {
+        box.className = 'rounded-xl p-3 border border-amber-500/35 bg-amber-950/35 text-amber-100 text-xs leading-relaxed';
+        label.className = 'text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1';
+        label.textContent = 'Waarom dit risicovol is';
+      }
+      textEl.textContent = reason;
+    }
+
+    function populateCompareBlock(sc, grade) {
+      const container = document.getElementById('compare-container');
+      const activeKey = state.level;
+      const otherKey = activeKey === 'club' ? 'pro' : 'club';
+      const activeLabel = activeKey === 'club' ? 'Clubniveau' : 'Profniveau';
+      const otherLabel = otherKey === 'club' ? 'Clubspeler' : 'Prof';
+
+      const activeSol = sc.solutions[activeKey];
+      const otherSol = sc.solutions[otherKey];
+      const sameChoice = activeSol.correctIndex === otherSol.correctIndex;
+
+      // Korte Follow-up alleen tonen bij een goed antwoord (+2) indien aanwezig
+      const followUpHtml = (grade === 'optimal' && activeSol.followUp)
+        ? `<div class="mt-2.5 pt-2 border-t border-white/[0.08] flex items-center gap-1.5 text-xs font-semibold text-lime-300">
+             <span class="uppercase text-[10px] tracking-wider px-1.5 py-0.5 rounded bg-lime-400/15 text-lime-300 font-extrabold shrink-0">Vervolg →</span>
+             <span>${activeSol.followUp}</span>
+           </div>`
+        : '';
+
+      if (sameChoice) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-surface-base/75 border border-white/[0.08] p-3">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Beste slag · ${activeLabel}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">Club &amp; Prof eens</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${activeSol.explanation}</p>
+            ${followUpHtml}
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="rounded-xl bg-surface-base/80 border border-emerald-500/30 p-3">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Beste slag · ${activeLabel}</span>
+              </div>
+              <div class="text-xs font-bold text-white mb-1">${sc.options[activeSol.correctIndex]}</div>
+              <p class="text-xs text-slate-300 leading-relaxed">${activeSol.explanation}</p>
+              ${followUpHtml}
+            </div>
+
+            <button onclick="setLevel('${otherKey}')" class="text-left rounded-xl bg-surface-base/60 hover:bg-surface-base/90 border border-amber-500/30 p-3 tactile">
+              <div class="flex items-center justify-between gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>${otherLabel} kiest anders</span>
+                <span class="text-[10px] font-semibold text-amber-300/80 normal-case">Bekijk →</span>
+              </div>
+              <div class="text-xs font-bold text-white mb-1">${sc.options[otherSol.correctIndex]}</div>
+              <p class="text-xs text-slate-300 leading-relaxed">${otherSol.explanation}</p>
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function nextScenario() {
+      if (state.currentIndex < state.queue.length - 1) {
+        state.currentIndex += 1;
+        loadScenario();
+      } else {
+        showEndScreen();
+      }
+    }
+
+    /* =========================================================================
+       7. SVG RENDERING (SPELERS + L-BADGES + BALANS-WAARSCHUWING + PIJLEN)
+       ========================================================================= */
+    function renderPlayers(sc) {
+      const p = sc.positions;
+      const t1 = toSvg(p.t1), t2 = toSvg(p.t2), maat = toSvg(p.maat), jij = toSvg(p.jij);
+      const bVal = sc.context.balance || '';
+      const balanceSeverity = /uit balans/i.test(bVal) ? 'danger' : /druk/i.test(bVal) ? 'warn' : 'ok';
+
+      const userIsLeft = state.playerHand === 'left';
+      // Bij R+L staat de linkshandige tegenstander op de drive-kant (T1 voor rechtshandige speler, T2 na spiegeling)
+      const t1IsLeft = state.currentIsRL && state.playerHand === 'right';
+      const t2IsLeft = state.currentIsRL && state.playerHand === 'left';
+
+      document.getElementById('svg-players-layer').innerHTML = `
+        ${drawPlayer(t1.x, t1.y, 'T1', '#F43F5E', '#FFFFFF', false, 'ok', t1IsLeft)}
+        ${drawPlayer(t2.x, t2.y, 'T2', '#F43F5E', '#FFFFFF', false, 'ok', t2IsLeft)}
+        ${drawPlayer(maat.x, maat.y, 'MAAT', '#38BDF8', '#0F172A', false, 'ok', false)}
+        ${drawPlayer(jij.x, jij.y, 'JIJ', '#84CC16', '#0F172A', true, balanceSeverity, userIsLeft)}
+      `;
+    }
+
+    function drawPlayer(x, y, label, fill, textColor, isUser, balanceSeverity, isLefty) {
+      let indicator = '';
+      if (isUser) {
+        if (balanceSeverity === 'danger') {
+          indicator = `
+            <circle cx="${x}" cy="${y}" r="22" fill="url(#warnGlowRose)" class="alert-ring"/>
+            <circle cx="${x}" cy="${y}" r="15.5" fill="none" stroke="#F43F5E" stroke-width="2.2" stroke-dasharray="4 3"/>
+          `;
+        } else if (balanceSeverity === 'warn') {
+          indicator = `
+            <circle cx="${x}" cy="${y}" r="21" fill="url(#warnGlowAmber)" class="alert-ring"/>
+            <circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
+          `;
+        } else {
+          indicator = `<circle cx="${x}" cy="${y}" r="14" fill="${fill}" opacity="0.3" class="pulse-ring"/>`;
+        }
+      }
+      const leftBadge = isLefty
+        ? `<g transform="translate(${x + 8.5}, ${y - 8.5})">
+             <circle cx="0" cy="0" r="4.6" fill="#FACC15" stroke="#090D16" stroke-width="1"/>
+             <text x="0" y="1.8" text-anchor="middle" fill="#090D16" font-size="5.6" font-weight="900">L</text>
+           </g>`
+        : '';
+      const fs = label.length > 3 ? '6' : '7.2';
+      return `<g>${indicator}<circle cx="${x}" cy="${y}" r="11" fill="${fill}" stroke="#FFFFFF" stroke-width="1.6"/><text x="${x}" y="${y + 2.4}" text-anchor="middle" fill="${textColor}" font-size="${fs}" font-weight="800">${label}</text>${leftBadge}</g>`;
+    }
+
+    function drawSolutionArrows(sc) {
+      const activeKey = state.level;
+      const otherKey = activeKey === 'club' ? 'pro' : 'club';
+      const activeSol = sc.solutions[activeKey];
+      const otherSol = sc.solutions[otherKey];
+
+      const originType = sc.arrowOrigin || ((sc.id === 'trans_2' || sc.id === 'trans_3') ? 'jij' : 'ball');
+      const origin = toSvg(originType === 'jij' ? sc.positions.jij : sc.positions.ball);
+      const tPrimary = toSvg(activeSol.target);
+      const tSecondary = toSvg(otherSol.target);
+
+      const isDifferent = activeSol.correctIndex !== otherSol.correctIndex;
+      let html = '';
+
+      if (isDifferent) {
+        html += `
+          <line x1="${origin.x}" y1="${origin.y}" x2="${tSecondary.x}" y2="${tSecondary.y}"
+                stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"
+                marker-end="url(#arrow-secondary)" opacity="0.9"/>
+          <circle cx="${tSecondary.x}" cy="${tSecondary.y}" r="6.5" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="2 2"/>
+        `;
+      }
+
+      html += `
+        <line x1="${origin.x}" y1="${origin.y}" x2="${tPrimary.x}" y2="${tPrimary.y}"
+              stroke="#4ADE80" stroke-width="3.2" stroke-linecap="round"
+              marker-end="url(#arrow-primary)" class="animate-ideal-path"/>
+        <circle cx="${tPrimary.x}" cy="${tPrimary.y}" r="7.5" fill="#4ADE80" fill-opacity="0.2" stroke="#4ADE80" stroke-width="1.6"/>
+      `;
+
+      document.getElementById('svg-ideal-layer').innerHTML = html;
+
+      // Update vaste balk onder de baan (nul overlap)
+      document.getElementById('legend-waiting').classList.add('hidden');
+      const primWrap = document.getElementById('legend-primary-wrap');
+      primWrap.classList.remove('hidden');
+      document.getElementById('legend-primary-label').textContent = activeKey === 'club' ? 'Club' : 'Prof';
+
+      const secWrap = document.getElementById('legend-secondary-wrap');
+      if (isDifferent) {
+        secWrap.classList.remove('hidden');
+        document.getElementById('legend-secondary-label').textContent = otherKey === 'club' ? 'Club' : 'Prof';
+      } else {
+        secWrap.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       8. EINDSCHERM & CERTIFICAAT-LOGICA
+       ========================================================================= */
+    function showEndScreen() {
+      stopAllTimers();
+      state.phase = 'idle';
+      showScreen('screen-end');
+
+      const total = state.sessionResults.length;
+      const maxPts = total * 2;
+      const pts = state.sessionResults.reduce((s, r) => s + r.points, 0);
+      const pct = maxPts > 0 ? Math.round((pts / maxPts) * 100) : 0;
+      const avgMs = total > 0 ? state.sessionResults.reduce((s, r) => s + r.timeMs, 0) / total : 0;
+
+      document.getElementById('end-points').textContent = `${pts}/${maxPts}`;
+      document.getElementById('end-accuracy').textContent = `${pct}%`;
+      document.getElementById('end-avg-time').textContent = `${(avgMs / 1000).toFixed(2)}s`;
+
+      const modeBadge = document.getElementById('end-mode-badge');
+      const hl = document.getElementById('end-headline');
+      const sub = document.getElementById('end-subline');
+      const certBanner = document.getElementById('end-cert-banner');
+
+      if (state.sessionMode === 'exam' && CHAPTERS.includes(state.sessionChapter)) {
+        const passed = pct >= PASS_THRESHOLD_PCT;
+        modeBadge.textContent = `Toets · ${state.sessionChapter}`;
+        modeBadge.className = passed
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-2'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold uppercase tracking-wider mb-2';
+
+        if (passed) {
+          hl.textContent = `Geslaagd voor ${state.sessionChapter}!`;
+          sub.textContent = `Je behaalde ${pct}% onder 5s tijdsdruk (vereist: ≥ ${PASS_THRESHOLD_PCT}%).`;
+          const dateStr = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+          const saved = saveCert(state.sessionChapter, {
+            chapter: state.sessionChapter,
+            pct,
+            level: state.examLevel === 'pro' ? 'Profniveau' : 'Clubniveau',
+            date: dateStr
+          });
+          state.activeCert = saved;
+          certBanner.classList.remove('hidden');
+          document.getElementById('end-cert-desc').textContent =
+            `Je hebt het officiële certificaat '${state.sessionChapter}' (${saved.level}) vrijgespeeld!`;
+        } else {
+          hl.textContent = 'Net niet gehaald';
+          sub.textContent = `Je scoorde ${pct}%, maar hebt minimaal ${PASS_THRESHOLD_PCT}% nodig voor het certificaat.`;
+          certBanner.classList.add('hidden');
+        }
+      } else {
+        certBanner.classList.add('hidden');
+        modeBadge.textContent = `Oefensessie · ${state.sessionChapter}`;
+        modeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lime-400/10 text-lime-300 text-[11px] font-bold uppercase tracking-wider mb-2';
+        hl.textContent = pct >= 85 ? 'Sterk geoefend!' : pct >= 60 ? 'Goede sessie!' : 'Blijf scherp trainen!';
+        sub.textContent = 'Doe de 5s-toets op het startscherm om je officiële certificaat te behalen.';
+      }
+
+      const catBox = document.getElementById('end-categories');
+      catBox.innerHTML = '';
+      CHAPTERS.forEach(cat => {
+        const items = state.sessionResults.filter(r => r.category === cat);
+        if (items.length === 0) return;
+        const cPts = items.reduce((s, r) => s + r.points, 0);
+        const cPct = Math.round((cPts / (items.length * 2)) * 100);
+        const cAvg = (items.reduce((s, r) => s + r.timeMs, 0) / items.length / 1000).toFixed(2);
+        const barCol = cPct >= 75 ? 'bg-lime-400' : cPct >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+        catBox.innerHTML += `
+          <div class="bg-surface-base/70 border border-white/[0.06] rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-100">${cat}</span>
+              <span class="text-slate-400 tabular-nums">${cPct}% · ${cAvg}s</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+              <div class="h-full ${barCol} rounded-full" style="width:${cPct}%"></div>
+            </div>
+          </div>`;
+      });
+
+      const stats = loadStats();
+      const validMistakes = stats.mistakes.filter(id => state.dataset.some(s => s.id === id));
+      const btnM = document.getElementById('btn-end-mistakes');
+      btnM.disabled = validMistakes.length === 0;
+      btnM.textContent = validMistakes.length > 0 ? `Oefen fouten (${validMistakes.length})` : 'Geen fouten open';
+    }
+
+    /* =========================================================================
+       9. CERTIFICAAT CANVAS GENERATOR & DEELFUNCTIE
+       ========================================================================= */
+    function openCurrentEarnedCert() {
+      if (state.activeCert) openCertModal(state.activeCert.chapter);
+    }
+
+    function openCertModal(chapter) {
+      const certs = loadCerts();
+      const cert = certs[chapter] || state.activeCert;
+      if (!cert) return;
+      state.activeCert = cert;
+
+      const input = document.getElementById('cert-name-input');
+      input.value = state.userName || '';
+      document.getElementById('cert-modal-sub').textContent = `Hoofdstuk ${cert.chapter} · ${cert.pct}% (${cert.level})`;
+      renderCertificateCanvas();
+      document.getElementById('cert-modal').classList.remove('hidden');
+    }
+
+    function closeCertModal() {
+      document.getElementById('cert-modal').classList.add('hidden');
+    }
+
+    function onCertNameInput(val) {
+      state.userName = val;
+      savePrefs();
+      renderCertificateCanvas();
+    }
+
+    function renderCertificateCanvas() {
+      const cert = state.activeCert;
+      if (!cert) return;
+      const canvas = document.getElementById('cert-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1350;
+
+      // Achtergrond
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0B1221');
+      bg.addColorStop(0.5, '#090D16');
+      bg.addColorStop(1, '#0F1A2E');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtiele padelbaan-lijnen op de achtergrond
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(270, 210, 540, 930);
+      ctx.beginPath();
+      ctx.moveTo(270, 675); ctx.lineTo(810, 675);
+      ctx.moveTo(270, 350); ctx.lineTo(810, 350);
+      ctx.moveTo(270, 1000); ctx.lineTo(810, 1000);
+      ctx.moveTo(540, 350); ctx.lineTo(540, 1000);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dubbele sierlijst
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.45)';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(68, 68, W - 136, H - 136);
+
+      // Merklogo bovenaan
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#A3E635';
+      ctx.font = '800 34px Inter, system-ui, sans-serif';
+      ctx.fillText('PADELIQ · TACTISCHE KEUZETRAINER', W / 2, 165);
+
+      // Gouden zegel
+      ctx.beginPath();
+      ctx.arc(W / 2, 310, 68, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#FACC15';
+      ctx.stroke();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.font = '900 54px Inter, system-ui, sans-serif';
+      ctx.fillText('★', W / 2, 329);
+
+      // Hoofdtitel
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 28px Inter, system-ui, sans-serif';
+      ctx.fillText('OFFICIEEL CERTIFICAAT', W / 2, 445);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 66px Inter, system-ui, sans-serif';
+      ctx.fillText(cert.chapter.toUpperCase(), W / 2, 525);
+
+      // Naam van de speler
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 28px Inter, system-ui, sans-serif';
+      ctx.fillText('Hiermee wordt verklaard dat', W / 2, 635);
+
+      const displayName = (state.userName || '').trim() || 'Jouw Naam';
+      ctx.fillStyle = (state.userName || '').trim() ? '#A3E635' : 'rgba(163, 230, 53, 0.45)';
+      ctx.font = '900 64px Inter, system-ui, sans-serif';
+      ctx.fillText(displayName, W / 2, 725, W - 180);
+
+      // Lijn onder naam
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, 755);
+      ctx.lineTo(860, 755);
+      ctx.stroke();
+
+      // Toelichting
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '500 30px Inter, system-ui, sans-serif';
+      ctx.fillText('de officiële 5-seconden tactiektoets heeft behaald op', W / 2, 825);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 36px Inter, system-ui, sans-serif';
+      ctx.fillText(cert.level, W / 2, 880);
+
+      // Score-box onderaan
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fillRect(180, 955, 720, 145);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.strokeRect(180, 955, 720, 145);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 22px Inter, system-ui, sans-serif';
+      ctx.fillText('TOETSSCORE', 360, 1005);
+      ctx.fillText('DATUM', 720, 1005);
+
+      ctx.fillStyle = '#4ADE80';
+      ctx.font = '900 46px Inter, system-ui, sans-serif';
+      ctx.fillText(`${cert.pct}%`, 360, 1065);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 30px Inter, system-ui, sans-serif';
+      ctx.fillText(cert.date, 720, 1060);
+
+      // Footer
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 24px Inter, system-ui, sans-serif';
+      ctx.fillText('PadelIQ · 2D Tactische Keuzetrainer', W / 2, 1225);
+    }
+
+    function downloadCertificatePng() {
+      const cert = state.activeCert;
+      if (!cert) return;
+      const canvas = document.getElementById('cert-canvas');
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `PadelIQ_Certificaat_${cert.chapter}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Certificaat gedownload als PNG');
+    }
+
+    async function shareCertificate() {
+      const cert = state.activeCert;
+      if (!cert) return;
+      const canvas = document.getElementById('cert-canvas');
+      const name = (state.userName || '').trim() || 'Ik';
+      const shareText = `${name} behaalde ${cert.pct}% op het PadelIQ-certificaat '${cert.chapter}' (${cert.level})!`;
+
+      try {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], `PadelIQ_Certificaat_${cert.chapter}.png`, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `PadelIQ Certificaat — ${cert.chapter}`,
+            text: shareText,
+            files: [file]
+          });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({
+            title: `PadelIQ Certificaat — ${cert.chapter}`,
+            text: shareText
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      downloadCertificatePng();
+    }
+
+    /* =========================================================================
+       10. STATISTIEKEN & DATASET MANAGER
+       ========================================================================= */
+    function openStatsModal() {
+      const st = loadStats();
+      const pct = st.totalPlayed > 0 ? Math.round((st.totalPoints / (st.totalPlayed * 2)) * 100) : 0;
+      const avg = st.totalPlayed > 0 ? (st.totalTimeMs / st.totalPlayed / 1000).toFixed(2) : '0.00';
+
+      document.getElementById('modal-total').textContent = st.totalPlayed;
+      document.getElementById('modal-score-pct').textContent = `${pct}%`;
+      document.getElementById('modal-avg-time').textContent = `${avg}s`;
+
+      const box = document.getElementById('modal-cat-stats');
+      box.innerHTML = '';
+      let weakest = null;
+      let lowestPct = 101;
+
+      CHAPTERS.forEach(cat => {
+        const c = st.byCategory[cat] || { played: 0, points: 0, timeMs: 0 };
+        const cPct = c.played > 0 ? Math.round((c.points / (c.played * 2)) * 100) : 0;
+        const cAvg = c.played > 0 ? (c.timeMs / c.played / 1000).toFixed(2) : '-';
+        const col = cPct >= 75 ? 'bg-lime-400' : cPct >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+        if (c.played > 0 && cPct < lowestPct) {
+          lowestPct = cPct;
+          weakest = { cat, pct: cPct };
+        }
+        box.innerHTML += `
+          <div class="bg-surface-base/70 border border-white/[0.06] rounded-xl p-2.5">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-100">${cat}</span>
+              <span class="text-slate-400 tabular-nums">${c.played > 0 ? `${cPct}% · ${cAvg}s` : 'Nog niet gespeeld'}</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+              <div class="h-full ${col} rounded-full" style="width:${cPct}%"></div>
+            </div>
+          </div>`;
+      });
+
+      const weakBtn = document.getElementById('btn-modal-weakest');
+      if (weakest && weakest.pct < 90 && state.dataset.some(s => s.category === weakest.cat)) {
+        weakBtn.classList.remove('hidden');
+        weakBtn.textContent = `Oefen zwakste hoofdstuk: ${weakest.cat} (${weakest.pct}%)`;
+      } else {
+        weakBtn.classList.add('hidden');
+      }
+
+      toggleResetConfirm(false);
+      document.getElementById('stats-modal').classList.remove('hidden');
+    }
+
+    function closeStatsModal() { document.getElementById('stats-modal').classList.add('hidden'); }
+    function toggleResetConfirm(show) { document.getElementById('reset-confirm-box').classList.toggle('hidden', !show); }
+    function confirmResetStats() {
+      saveStats({ mistakes: [], totalPlayed: 0, totalPoints: 0, totalTimeMs: 0, byCategory: {} });
+      updateHomeUI();
+      openStatsModal();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('ds-total-count').textContent = state.dataset.length;
+      document.getElementById('ds-message').classList.add('hidden');
+      document.getElementById('ds-paste-area').value = '';
+      document.getElementById('ds-file-input').value = '';
+      toggleDsResetConfirm(false);
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function toggleDsResetConfirm(show) { document.getElementById('ds-reset-confirm').classList.toggle('hidden', !show); }
+
+    function showDsMessage(text, isError) {
+      const el = document.getElementById('ds-message');
+      el.classList.remove('hidden');
+      el.className = isError
+        ? 'rounded-xl p-3 text-xs font-semibold mb-3 bg-rose-500/15 border border-rose-500/40 text-rose-200'
+        : 'rounded-xl p-3 text-xs font-semibold mb-3 bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+      el.textContent = text;
+    }
+
+    function handleJsonFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('ds-paste-area').value = ev.target.result;
+        mergePastedJson(true);
+      };
+      reader.readAsText(file);
+    }
+
+    function validateScenarioSchema(item, idx) {
+      const prefix = `Scenario #${idx + 1}`;
+      if (!item || typeof item !== 'object') return `${prefix}: moet een JSON-object zijn.`;
+      if (!item.id || typeof item.id !== 'string') return `${prefix}: veld 'id' ontbreekt.`;
+      if (!CHAPTERS.includes(item.category)) {
+        return `${prefix}: 'category' moet Verdedigen, Netspel, Glas, Transitie of Service & Return zijn.`;
+      }
+      if (!item.context || !item.context.height || !item.context.balance || (!item.context.wall && !item.context.bounce)) {
+        return `${prefix}: 'context' (height, balance, wall/bounce) is incompleet.`;
+      }
+      if (!item.situation || typeof item.situation !== 'string') return `${prefix}: 'situation' ontbreekt.`;
+      const p = item.positions;
+      const hasBallPath = Array.isArray(item.ballPath) && item.ballPath.length >= 2;
+      if (!p || !Array.isArray(p.jij) || !Array.isArray(p.maat) || !Array.isArray(p.t1) || !Array.isArray(p.t2) || !Array.isArray(p.ball) || (!Array.isArray(p.ballStart) && !hasBallPath)) {
+        return `${prefix}: 'positions' mist verplichte [x, y] arrays.`;
+      }
+      if (!Array.isArray(item.options) || item.options.length < 2) return `${prefix}: 'options' moet een array zijn.`;
+      if (!item.solutions || !item.solutions.club || !item.solutions.pro) {
+        return `${prefix}: 'solutions' moet zowel 'club' als 'pro' bevatten.`;
+      }
+      for (const lvl of ['club', 'pro']) {
+        const s = item.solutions[lvl];
+        if (typeof s.correctIndex !== 'number' || !s.explanation || !Array.isArray(s.target)) {
+          return `${prefix}: 'solutions.${lvl}' mist correctIndex, explanation of target.`;
+        }
+      }
+      return null;
+    }
+
+    function mergePastedJson(fromFile = false) {
+      const pasteArea = document.getElementById('ds-paste-area');
+      const raw = pasteArea.value.trim();
+      if (!raw) { showDsMessage('Plak eerst JSON of upload een .json bestand.', true); return; }
+
+      let parsed;
+      try { parsed = JSON.parse(raw); }
+      catch (err) { showDsMessage(`Ongeldige JSON-syntax: ${err.message}`, true); return; }
+
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        showDsMessage('JSON moet een niet-lege array van scenario-objecten zijn.', true);
+        return;
+      }
+
+      for (let i = 0; i < parsed.length; i++) {
+        const err = validateScenarioSchema(parsed[i], i);
+        if (err) { showDsMessage(err, true); return; }
+      }
+
+      const map = new Map(state.dataset.map(s => [s.id, s]));
+      let added = 0, updated = 0;
+      parsed.forEach(item => {
+        const normalized = normalizeOpponentPositionText(item);
+        if (map.has(normalized.id)) updated += 1;
+        else added += 1;
+        map.set(normalized.id, normalized);
+      });
+
+      state.dataset = Array.from(map.values());
+      saveDataset(state.dataset);
+      if (fromFile) pasteArea.value = '';
+      document.getElementById('ds-total-count').textContent = state.dataset.length;
+      updateHomeUI();
+      showDsMessage(`Gelukt! ${added} toegevoegd, ${updated} bijgewerkt. Totaal: ${state.dataset.length}.`, false);
+    }
+
+    function downloadJsonFile(data, filename) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadTemplateJson() { downloadJsonFile([DEFAULT_SCENARIOS[0]], 'padeliq_template.json'); }
+    function exportDatasetJson() { downloadJsonFile(state.dataset, 'padeliq_dataset_export.json'); }
+
+    function confirmResetDataset() {
+      state.dataset = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+      saveDataset(state.dataset);
+      document.getElementById('ds-total-count').textContent = state.dataset.length;
+      toggleDsResetConfirm(false);
+      updateHomeUI();
+      showDsMessage("Dataset teruggezet naar de 12 standaardscenario's.", false);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

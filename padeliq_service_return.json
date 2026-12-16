@@ -1,0 +1,1220 @@
+[
+  {
+    "id": "sr_1",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "arrowOrigin": "jij",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveert vanaf rechts (deuce-kant) naar T1. T2 staat aan het net klaar en T1 staat iets ver naar het midden opgesteld om zijn forehand te zoeken.",
+    "positions": {
+      "jij": [7.4, 17.6],
+      "maat": [2.6, 12.6],
+      "t1": [3.4, 2.6],
+      "t2": [7.4, 7.2],
+      "ballStart": [7.4, 17.6],
+      "bouncePoint": [2.2, 5.2],
+      "ball": [7.4, 17.2]
+    },
+    "ballPath": [
+      [7.4, 17.6],
+      [2.2, 5.2],
+      [1.0, 3.2]
+    ],
+    "options": [
+      "Slice-service strak richting het zijglas + oprukken",
+      "Vlakke harde service recht op de forehand van T1",
+      "Hoge trage service in het midden van het vak",
+      "Serveren en achter de servicelijn blijven staan"
+    ],
+    "optionFeedback": [
+      "Uitstekend: je benut de open ruimte naar het zijglas en pakt direct samen met je maat het net.",
+      "Precies waar T1 op wachtte door ver naar het midden te staan; je krijgt een harde forehand-return terug.",
+      "Een trage, hoge stuit geeft T1 alle tijd om met een diepe lob jouw maat te overlobben.",
+      "In dubbelpadel geef je zo je allergrootste voordeel als serverend team (direct het net pakken) weg."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [2],
+        "explanation": "Omdat T1 ruimte naar buiten laat, dwingt een gecontroleerde slice-service richting het zijglas hem tot een lastige backhand vanuit de hoek.",
+        "followUp": "Sprint direct naar het net en maak een split-step op het moment dat T1 slaat.",
+        "target": [7.4, 13.0]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs bestraffen een te ver naar binnen staande returner direct met een scherpe slice naar het zijglas, gevolgd door een snelle opmars naar het net.",
+        "followUp": "Sluit samen met je maat het midden af voor een mogelijke chiquita-return.",
+        "target": [7.4, 12.6]
+      }
+    },
+    "rlOverride": {
+      "situationNote": "Let op: T1 (links) is linkshandig, dus naar het zijglas is nu zijn forehand!",
+      "optionFeedback": [
+        "Tegen een linkshandige T1 op links speel je met een service naar het zijglas precies op zijn sterke forehand.",
+        "Slim tegen R+L: op links is het midden/lichaam nu de lastige backhand-kant van de linkshandige T1.",
+        "Een trage, hoge stuit geeft T1 alle tijd voor een aanvallende return of diepe lob.",
+        "In dubbelpadel geef je zo je allergrootste voordeel als serverend team (direct het net pakken) weg."
+      ],
+      "solutions": {
+        "club": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Tegen een linkshandige returner op links ligt zijn backhand bij de T (het midden). Serveer scherp door het midden/op het lichaam om zijn forehand uit te schakelen.",
+          "followUp": "Sprint direct naar het net en dek het midden af.",
+          "target": [7.4, 13.0]
+        },
+        "pro": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Profs zoeken tegen een linkshandige op links vrijwel altijd de T (middenlijn) of het lichaam om de forehand-return weg te nemen.",
+          "followUp": "Sluit direct aan op het net en houd je racket hoog.",
+          "target": [7.4, 12.6]
+        }
+      }
+    }
+  },
+  {
+    "id": "sr_2",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij retourneert vanaf rechts (deuce-kant). De serveerder (T1) serveert diep op je forehand en rukt direct samen met T2 op naar het net.",
+    "positions": {
+      "jij": [7.6, 17.6],
+      "maat": [2.6, 17.6],
+      "t1": [2.8, 5.6],
+      "t2": [7.4, 7.2],
+      "ballStart": [2.6, 2.4],
+      "bouncePoint": [7.4, 15.2],
+      "ball": [7.8, 17.3]
+    },
+    "ballPath": [
+      [2.6, 2.4],
+      [7.4, 15.2],
+      [7.8, 17.3]
+    ],
+    "options": [
+      "Diepe lob met marge diagonaal over T1",
+      "Lage chiquita op de voeten van de inlopende T1",
+      "Harde drive vol op T2 die al dicht bij het net staat",
+      "Korte dropshot net over het net"
+    ],
+    "optionFeedback": [
+      "Veilige, hoog-rendementsreturn: je duwt beide tegenstanders direct weer naar achteren.",
+      "Sterke prof-return op de voeten van de inlopende serveerder, maar vraagt strakke controle.",
+      "Een harde bal op een netspeler geeft hem een simpele blok-volley in het open gat.",
+      "Een dropshot vanaf de achterlijn tegen twee netspelers is bijna altijd een verloren punt."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Op clubniveau is een diepe diagonale lob met marge op een comfortabele forehand-service de betrouwbaarste manier om de netopmars direct te stoppen.",
+        "followUp": "Kijk of je lob diep genoeg is en schuif samen met je maat op.",
+        "target": [2.4, 1.8]
+      },
+      "pro": {
+        "correctIndex": 1,
+        "playableIndices": [0],
+        "explanation": "Profs spelen op een inlopende serveerder vaak een lage, zachte return voor de voeten zodat hij onder netniveau moet volleren.",
+        "followUp": "Blijf laag en lees of je na een hoge volley kunt doordrukken.",
+        "target": [3.0, 6.2]
+      }
+    },
+    "rlOverride": {
+      "situationNote": "T1 (links) is linkshandig en heeft daar zijn dodelijke smash.",
+      "optionFeedback": [
+        "Valkuil tegen R+L: een lob diagonaal over links gaat recht naar de linkshandige smash van T1.",
+        "Topkeuze tegen R+L: je houdt de return laag op de voeten van T1 en geeft hem geen hoge bal.",
+        "Een harde bal op een netspeler geeft hem een simpele blok-volley in het open gat.",
+        "Een dropshot vanaf de achterlijn tegen twee netspelers is bijna altijd een verloren punt."
+      ],
+      "solutions": {
+        "club": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Tegen R+L is een diagonale lob naar links gevaarlijk vanwege de linkshandige smash van T1. Speel de return laag op de voeten van de inlopende T1.",
+          "followUp": "Houd je positie achter de lijn en verwacht een lage volley.",
+          "target": [3.0, 6.4]
+        },
+        "pro": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Tegen een linkshandige op links houden profs de return strikt laag voor de voeten om de smash volledig uit het spel te halen.",
+          "followUp": "Stap één meter in zodra T1 omhoog moet blokken.",
+          "target": [3.0, 6.0]
+        }
+      }
+    }
+  },
+  {
+    "id": "sr_3",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Onder druk",
+      "wall": "Via zijglas"
+    },
+    "situation": "Jij retourneert vanaf links (advantage-kant). Een scherpe slice-service stuitert tegen het zijglas en dwingt je klem in de linkerhoek.",
+    "positions": {
+      "jij": [1.3, 17.8],
+      "maat": [7.4, 17.6],
+      "t1": [2.8, 7.2],
+      "t2": [7.4, 5.8],
+      "ballStart": [7.4, 2.4],
+      "bouncePoint": [1.6, 15.6],
+      "ball": [1.1, 17.6]
+    },
+    "ballPath": [
+      [7.4, 2.4],
+      [1.6, 15.6],
+      [0.3, 17.0],
+      [1.1, 17.6]
+    ],
+    "options": [
+      "Hoge diepe lob door het midden / diagonaal",
+      "Harde passing voluit langs de linkerzijlijn",
+      "Lage dropshot net over het net vanuit de hoek",
+      "Vlakke snelle bal recht op de netspeler T1"
+    ],
+    "optionFeedback": [
+      "Precies goed: vanuit een krappe glasstuit geeft een hoge lob met marge je de tijd om te herstellen.",
+      "Vanuit de zijglashoek staat T1 strak op de lijn te wachten om elke passing direct af te blokken.",
+      "Zonder balans en hoek is een dropshot vanaf de achterlijn extreem foutgevoelig.",
+      "Een snelle bal op T1 eindigt direct als een winnende volley in jouw open midden."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Na een lastige service via het zijglas staat het serverende koppel al voorin. Een hoge, diepe lob met ruime marge is de enige betrouwbare manier om tijd te kopen.",
+        "followUp": "Herstel direct terug naar het midden van je verdedigingsvak.",
+        "target": [6.8, 1.8]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Zelfs profs proberen vanuit een krappe zijglas-service geen winner te slaan: ze neutraliseren met een hoge diepe lob om de rally te openen.",
+        "followUp": "Sluit je positie en lees of de tegenstander een bandeja speelt.",
+        "target": [7.6, 1.5]
+      }
+    }
+  },
+  {
+    "id": "sr_4",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Schouderhoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Tweede service van de tegenstander blijft kort en hoog hangen midden in jouw servicevak. De serveerder (T1) staat nog achterin rond zijn servicelijn.",
+    "positions": {
+      "jij": [7.2, 15.6],
+      "maat": [2.6, 17.2],
+      "t1": [2.6, 3.4],
+      "t2": [7.4, 7.2],
+      "ballStart": [2.6, 2.4],
+      "bouncePoint": [6.8, 14.4],
+      "ball": [7.0, 15.3]
+    },
+    "ballPath": [
+      [2.6, 2.4],
+      [6.8, 14.4],
+      [7.0, 15.3]
+    ],
+    "options": [
+      "Stevige return op de voeten van de nog achterstaande T1 + instappen",
+      "Hoge trage verdedigingslob achterin de baan",
+      "Volle kracht slaan richting het zijhek",
+      "Zachte bal hoog op de volley van netspeler T2"
+    ],
+    "optionFeedback": [
+      "Uitstekend: je straft de zwakke tweede service direct af en neemt zelf het net over.",
+      "Onnodig defensief: je geeft een gratis aanvalskans op een korte, hoge tweede service weg.",
+      "Met volle kracht naar het hek slaan levert op clubniveau te veel onnodige fouten op.",
+      "Op T2 spelen geeft de enige netspeler een makkelijke afmaker."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Een korte tweede service op schouderhoogte is jouw kans om het initiatief te grijpen: speel stevig voor de voeten van T1 en loop direct door naar het net.",
+        "followUp": "Sprint samen met je maat naar het net zodra je de bal raakt.",
+        "target": [2.8, 4.2]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [2],
+        "explanation": "Profs stappen direct het veld in op een korte tweede service, spelen scherp op de voeten van de serveerder en veroveren meteen de netpositie.",
+        "followUp": "Sluit het net af en verwacht een lage verdedigingsbal.",
+        "target": [2.6, 3.8]
+      }
+    }
+  },
+  {
+    "id": "sr_5",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "arrowOrigin": "jij",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveert een prima lage bal naar de backhand van T2 (rechtsboven). T2 staat voorovergebogen en kan niet lobben. Wat doe jij direct na je service?",
+    "positions": {
+      "jij": [2.6, 17.4],
+      "maat": [7.4, 12.6],
+      "t1": [2.8, 7.2],
+      "t2": [8.4, 2.4],
+      "ballStart": [2.6, 17.4],
+      "bouncePoint": [7.8, 5.2],
+      "ball": [8.4, 2.6]
+    },
+    "ballPath": [
+      [2.6, 17.4],
+      [7.8, 5.2],
+      [8.4, 2.6]
+    ],
+    "options": [
+      "Direct oprukken tot ~2,5m voor het net + split-step",
+      "Achter de servicelijn blijven staan om te kijken wat T2 doet",
+      "Halverwege in niemandsland stoppen (rond 15m)",
+      "Helemaal tot op 0,5m tegen het net sprinten"
+    ],
+    "optionFeedback": [
+      "Precies goed: je vormt één gesloten netlinie met je maat en staat klaar met een split-step.",
+      "Door achterin te blijven geef je het belangrijkste tactische voordeel van de service volledig weg.",
+      "Stoppen in niemandsland maakt je kwetsbaar voor elke lage return op je voeten.",
+      "Te dicht op het net kruipen maakt je extreem kwetsbaar voor zelfs een matige lob."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Na een goede service rukt de serveerder altijd op om één lijn te vormen met zijn maat aan het net, met een split-step op het moment van balcontact.",
+        "followUp": "Houd je racket voor je lichaam en dek de diagonale return af.",
+        "target": [2.8, 12.6]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Op profniveau is de service-en-volley-opmars standaard: sluit direct aan naast je partner op ~2,5 meter van het net.",
+        "followUp": "Val elke hoge return aan met een eerste volley naar het midden.",
+        "target": [2.8, 12.4]
+      }
+    }
+  },
+  {
+    "id": "sr_6",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Laag / Knie",
+      "balance": "Onder druk",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveert en loopt op, maar de returner speelt een lage, snelle chiquita terug op jouw voeten terwijl je nog halverwege de baan bent.",
+    "positions": {
+      "jij": [7.2, 14.8],
+      "maat": [2.6, 12.6],
+      "t1": [2.8, 3.6],
+      "t2": [7.4, 3.8],
+      "ballStart": [2.8, 3.2],
+      "bouncePoint": [7.1, 14.2],
+      "ball": [7.2, 14.6]
+    },
+    "ballPath": [
+      [2.8, 3.2],
+      [7.1, 14.2],
+      [7.2, 14.6]
+    ],
+    "options": [
+      "Zachte lage blok-volley terug op de voeten / midden",
+      "Harde swing-volley voluit vanaf kniehoogte",
+      "Hoge lob proberen vanuit een lage half-volley",
+      "Bal laten lopen naar het achterglas terwijl je voorin staat"
+    ],
+    "optionFeedback": [
+      "Slimme eerste volley: je houdt de bal laag onder netniveau en koopt tijd om verder aan te sluiten.",
+      "Onder netniveau voluit slaan eindigt bijna altijd in het net of ruim uit.",
+      "Een half-volley lobben terwijl je in beweging bent geeft te weinig controle over de diepte.",
+      "De bal ligt al voor je voeten; laten lopen betekent dat je hem nooit meer haalt."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "De eerste volley tijdens het inlopen na de service speel je nooit als winner: blok hem laag en gecontroleerd door het midden zodat de tegenstander omhoog moet spelen.",
+        "followUp": "Sluit na je lage eerste volley het laatste stukje aan naar het net.",
+        "target": [5.0, 4.4]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs noemen dit de 'overgangsvolley': absorbeer het tempo met een lage, diepe eerste volley op de voeten voordat je het net definitief afsluit.",
+        "followUp": "Zet druk met je tweede volley zodra de tegenstander een hoge bal geeft.",
+        "target": [3.2, 4.0]
+      }
+    }
+  },
+  {
+    "id": "sr_7",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Laag / Knie",
+      "balance": "Onder druk",
+      "wall": "Direct"
+    },
+    "situation": "Jij retourneert vanaf rechts (deuce-kant). De serveerder (T1) plaatst een scherpe service strak op de T (middenlijn) op je backhand.",
+    "positions": {
+      "jij": [5.6, 17.6],
+      "maat": [2.4, 17.6],
+      "t1": [2.8, 5.6],
+      "t2": [7.4, 7.2],
+      "ballStart": [2.6, 2.4],
+      "bouncePoint": [5.2, 15.8],
+      "ball": [5.5, 17.4]
+    },
+    "ballPath": [
+      [2.6, 2.4],
+      [5.2, 15.8],
+      [5.5, 17.4]
+    ],
+    "options": [
+      "Laag en compact blokken door het midden",
+      "Diepe lob forceren vanuit een krappe backhand",
+      "Harde backhand-passing langs de rechterzijlijn",
+      "Korte dropshot spelen vanuit het midden"
+    ],
+    "optionFeedback": [
+      "Precies goed: bij een scherpe T-service op je backhand is laag en compact spelen het hoogste rendement.",
+      "Zonder ruimte om onder de bal te komen vliegt een backhand-lob snel te kort of uit.",
+      "Een backhand langs de lijn vanuit het midden vraagt een enorme hoek en mist vaak.",
+      "Twee netspelers staan al klaar om een korte bal uit het midden direct af te straffen."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Een goede service op de T neemt je zwaairuimte weg. Houd je backhand compact en speel de return laag door het midden om een hoge volley te voorkomen.",
+        "followUp": "Stap direct één pas terug naar je verdedigingspositie op rechts.",
+        "target": [5.0, 7.8]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Ook op profniveau wordt een scherpe T-service meestal geneutraliseerd met een compacte, lage blok-return door het midden of voor de voeten van de serveerder.",
+        "followUp": "Herstel je positie en bereid je voor op de eerste volley van T1.",
+        "target": [3.2, 6.4]
+      }
+    }
+  },
+  {
+    "id": "sr_8",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "arrowOrigin": "jij",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveert vanaf links (advantage-kant). De returner (T2) staat helemaal tegen de rechter zijwand aan om zijn backhand te ontwijken.",
+    "positions": {
+      "jij": [2.6, 17.6],
+      "maat": [7.4, 12.6],
+      "t1": [2.8, 7.2],
+      "t2": [8.9, 2.6],
+      "ballStart": [2.6, 17.6],
+      "bouncePoint": [5.4, 5.2],
+      "ball": [2.6, 17.2]
+    },
+    "ballPath": [
+      [2.6, 17.6],
+      [5.4, 5.2],
+      [5.0, 3.0]
+    ],
+    "options": [
+      "Strakke service door het midden (op de T) + oprukken",
+      "Service richting het zijglas waar T2 al klaarstaat",
+      "Zachte hoge service midden in het servicevak",
+      "Serveren naar het zijglas en achterin blijven"
+    ],
+    "optionFeedback": [
+      "Slim gelezen: je benut de enorme ruimte op de T en dwingt T2 uit positie.",
+      "T2 staat daar al op te wachten om direct met zijn sterke slag uit te halen.",
+      "Een trage, hoge bal geeft T2 alle tijd om te lopen en een diepe aanvalslob te spelen.",
+      "Naar zijn sterke kant serveren én achterin blijven geeft meteen de controle weg."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [2],
+        "explanation": "Wanneer de returner te ver naar buiten staat, ligt de T (middenlijn) wagenwijd open. Een gecontroleerde service naar het midden verrast hem en geeft jou vrij baan naar het net.",
+        "followUp": "Loop direct door naar het net en dek het midden af.",
+        "target": [2.8, 12.8]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs lezen direct de opstelling van de returner: als hij de hoek dichtzet, serveer je scherp op de T om een zwakke return uit balans af te dwingen.",
+        "followUp": "Sluit aan op het net en val de zwakke return direct aan.",
+        "target": [2.8, 12.4]
+      }
+    }
+  },
+  {
+    "id": "sr_9",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Australische opstelling van de tegenstander! T2 staat aan het net recht tegenover jou, terwijl serveerder T1 vanaf het midden naar rechts loopt. De hele linkerkant ligt open.",
+    "positions": {
+      "jij": [7.6, 17.6],
+      "maat": [2.6, 17.6],
+      "t1": [4.4, 4.4],
+      "t2": [7.4, 7.2],
+      "ballStart": [4.2, 2.4],
+      "bouncePoint": [7.4, 15.0],
+      "ball": [7.6, 17.2]
+    },
+    "ballPath": [
+      [4.2, 2.4],
+      [7.4, 15.0],
+      [7.6, 17.2]
+    ],
+    "options": [
+      "Lage, diepe return diagonaal in het open linkervak (achter T1)",
+      "Harde drive recht langs de lijn op netspeler T2",
+      "Korte hoge bal precies op het midden",
+      "Zachte dropshot recht voor T2"
+    ],
+    "optionFeedback": [
+      "Uitstekend gelezen: je benut de lange loopweg van de Australische serveerder en dwingt hem uit balans.",
+      "T2 staat daar al vast opgesteld om een bal langs de lijn direct weg te volleren.",
+      "Een korte hoge bal in het midden geeft T2 een makkelijke afmaker.",
+      "T2 staat al strak op het net en tikt een dropshot direct dood."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Tegen de Australische opstelling moet de serveerder een grote afstand afleggen naar het open vak. Een gecontroleerde, lage diagonale return in die ruimte straft dat direct af.",
+        "followUp": "Lees of T1 te laat komt en schuif bij een zwakke bal direct mee in.",
+        "target": [2.0, 5.2]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs spelen tegen Australisch óf scherp laag in het open diagonaal-gat achter de lopende serveerder, óf een diepe lob over hem heen zodat hij niet kan aansluiten.",
+        "followUp": "Zet direct druk op het net als T1 de bal alleen nog omhoog kan prikken.",
+        "target": [1.8, 5.6]
+      }
+    }
+  },
+  {
+    "id": "sr_10",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "arrowOrigin": "jij",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jullie spelen Australisch: jouw maat staat aan het net op rechts (jouw eigen kant) zodat hij na de service op zijn voorkeurskant blijft. Jij serveert vanaf rechts-midden naar T1. Waar loop je heen?",
+    "positions": {
+      "jij": [5.8, 17.6],
+      "maat": [7.4, 12.6],
+      "t1": [2.6, 2.6],
+      "t2": [7.4, 7.2],
+      "ballStart": [5.8, 17.6],
+      "bouncePoint": [2.4, 5.2],
+      "ball": [2.2, 2.8]
+    },
+    "ballPath": [
+      [5.8, 17.6],
+      [2.4, 5.2],
+      [2.2, 2.8]
+    ],
+    "options": [
+      "Direct diagonaal sprinten naar het linkernetvak",
+      "Rechtdoor lopen achter je maat aan op rechts",
+      "Achter de servicelijn blijven staan in het midden",
+      "Stoppen op de middellijn halverwege het veld"
+    ],
+    "optionFeedback": [
+      "Precies goed: bij Australisch is jouw taak om het open linkervak aan het net direct dicht te lopen.",
+      "Dan staan jullie met z'n tweeën op rechts en ligt de hele linkerbaanhelft volledig open.",
+      "Door achterin te blijven geef je de netpositie op en trek je een enorm gat naast je maat.",
+      "Halverwege stoppen maakt je een makkelijk doelwit voor een lage return op je voeten."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Bij de Australische opstelling start je dicht bij de middenlijn zodat je na de service zo snel mogelijk diagonaal het open linkervak aan het net kunt innemen.",
+        "followUp": "Maak een split-step op het moment dat T1 retourneert en dek eerst het midden.",
+        "target": [2.8, 12.8]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "De sleutel van Australisch serveren is een iets tragere, goed geplaatste service naar de T of het zijglas zodat je op tijd het linkervak aan het net bereikt.",
+        "followUp": "Sluit samen met je maat de netlinie en let op de return langs de linkerzijlijn.",
+        "target": [2.6, 12.4]
+      }
+    }
+  },
+  {
+    "id": "sr_11",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Onder druk",
+      "wall": "Direct"
+    },
+    "situation": "Jij retourneert vanaf links (advantage-kant). De serveerder (T2) slaat een snelle, vlakke service recht op je heup/lichaam waardoor je nauwelijks zwaairuimte hebt.",
+    "positions": {
+      "jij": [2.6, 17.6],
+      "maat": [7.4, 17.6],
+      "t1": [2.8, 7.2],
+      "t2": [7.2, 5.6],
+      "ballStart": [7.4, 2.4],
+      "bouncePoint": [3.0, 15.6],
+      "ball": [2.7, 17.4]
+    },
+    "ballPath": [
+      [7.4, 2.4],
+      [3.0, 15.6],
+      [2.7, 17.4]
+    ],
+    "options": [
+      "Kort zijstapje en compact laag blokken door het midden",
+      "Grote uitzwaai maken voor een harde forehand-winner",
+      "Hoge diepe lob forceren zonder ruimte voor je racket",
+      "Stil blijven staan en de bal hoog terugduwen op T1"
+    ],
+    "optionFeedback": [
+      "Sterke reflex: een compact blok gebruikt het tempo van de service en houdt de bal veilig laag.",
+      "Op een snelle lichaamsservice heb je simpelweg geen tijd voor een grote zwaai.",
+      "Zonder ruimte om onder de bal te komen vliegt een geforceerde lob te kort of tegen het glas.",
+      "Een hoge duwbal op netspeler T1 eindigt direct als winnende volley."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Een service op het lichaam is bedoeld om je vast te zetten. Maak een klein stapje opzij en gebruik een korte, compacte blokbeweging laag door het midden.",
+        "followUp": "Herstel direct je voetenwerk achter de servicelijn.",
+        "target": [5.0, 7.6]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs verkleinen hun achterzwaai bij een lichaamsservice tot bijna nul en sturen het tempo gecontroleerd laag voor de voeten van de inlopende serveerder.",
+        "followUp": "Blijf laag en bereid je voor op de eerste volley.",
+        "target": [6.8, 6.4]
+      }
+    }
+  },
+  {
+    "id": "sr_12",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij retourneert vanaf rechts (deuce-kant). Nog voordat je slaat zie je netspeler T2 al agressief richting het midden knijpen (poaching) om jouw diagonale return te onderscheppen.",
+    "positions": {
+      "jij": [7.6, 17.6],
+      "maat": [2.6, 17.6],
+      "t1": [2.8, 5.4],
+      "t2": [5.6, 7.4],
+      "ballStart": [2.6, 2.4],
+      "bouncePoint": [7.4, 15.2],
+      "ball": [7.6, 17.2]
+    },
+    "ballPath": [
+      [2.6, 2.4],
+      [7.4, 15.2],
+      [7.6, 17.2]
+    ],
+    "options": [
+      "Strakke return langs de rechterzijlijn (of hoge lob over T2)",
+      "Zachte bal op borsthoogte door het midden",
+      "Korte dropshot naar het midden van het net",
+      "Harde bal recht op het racket van T2"
+    ],
+    "optionFeedback": [
+      "Slim gelezen: omdat T2 naar binnen knijpt ligt zijn buitenkant/lijn wagenwijd open.",
+      "Dat is precies de bal waar T2 naartoe sprong om hem snoeihard af te maken.",
+      "T2 staat midden bij het net en loopt elke korte bal zonder moeite binnen.",
+      "Recht op een knijpende netspeler spelen levert direct puntverlies op."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Als de netspeler te vroeg naar het midden knijpt, laat hij de lijn volledig open. Een gecontroleerde return langs de lijn of een diepe lob over hem heen straft dat meteen af.",
+        "followUp": "Houd je eigen lijn dicht voor een eventuele reflex-volley.",
+        "target": [8.6, 3.2]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs houden een knijpende netspeler eerlijk door op tijd langs de lijn te passeren zodra ze hem zien bewegen, zodat hij de rest van de set niet meer durft te poachen.",
+        "followUp": "Stap direct mee in als je de bal voorbij T2 speelt.",
+        "target": [8.8, 4.0]
+      }
+    }
+  },
+  {
+    "id": "sr_13",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Hoog",
+      "balance": "Onder druk",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveerde vanaf links en liep net op naar het net, maar de returner (T2) legt direct een knappe, half-diepe lob over je heen terwijl je nog in voorwaartse beweging bent.",
+    "positions": {
+      "jij": [2.8, 13.8],
+      "maat": [7.4, 12.6],
+      "t1": [2.8, 4.0],
+      "t2": [7.6, 3.4],
+      "ballStart": [7.6, 2.8],
+      "bouncePoint": null,
+      "ball": [2.6, 14.4]
+    },
+    "ballPath": [
+      [7.6, 2.8],
+      [2.6, 14.4]
+    ],
+    "options": [
+      "Gecontroleerde bandeja diep door het midden",
+      "Volle vlakke smash terwijl je achteruit loopt",
+      "Agressieve víbora op 100% richting het zijhek",
+      "Zachte korte bal midden voor het net laten vallen"
+    ],
+    "optionFeedback": [
+      "Precies goed: je absorbeert de druk, voorkomt een fout en behoudt toch het net.",
+      "Achteruitlopend voluit smashen is een van de grootste foutbronnen in padel.",
+      "Zonder stabiele voorbereiding vliegt een 100% víbora vaak in het net of ruim uit.",
+      "Een korte, zachte bal geeft T1 en T2 gratis tijd om het net over te nemen."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Na je service-opmars ben je nog niet helemaal gesetteld. Een veilige, diepe bandeja door het midden (of op de voeten) voorkomt een snelle fout en houdt jullie aan het net.",
+        "followUp": "Herstel direct terug naar je netpositie naast je maat.",
+        "target": [5.0, 2.4]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [2],
+        "explanation": "Ook profs kiezen achteruitlopend na een goede lob-return voor een hoge-marge bandeja om het net niet direct na de eigen service kwijt te raken.",
+        "followUp": "Sluit samen met je maat de netlinie weer af.",
+        "target": [6.6, 2.2]
+      }
+    },
+    "rlOverride": {
+      "situationNote": "Tegen R+L staan er twee forehands in het midden klaar.",
+      "optionFeedback": [
+        "Speelbaar, maar richt je bandeja tegen R+L iets verder naar de buitenkant/rechterhoek weg van het midden.",
+        "Achteruitlopend voluit smashen is een van de grootste foutbronnen in padel.",
+        "Agressief richting het zijhek is tegen R+L tactisch sterk, maar vraagt goede balans.",
+        "Een korte, zachte bal geeft T1 en T2 gratis tijd om het net over te nemen."
+      ],
+      "solutions": {
+        "club": {
+          "correctIndex": 0,
+          "playableIndices": [2],
+          "explanation": "Houd de controle van een bandeja, maar stuur hem tegen R+L richting de rechterhoek/zijglas in plaats van recht op de twee forehands in het midden.",
+          "followUp": "Herstel direct terug naar je netpositie naast je maat.",
+          "target": [8.4, 2.4]
+        },
+        "pro": {
+          "correctIndex": 2,
+          "playableIndices": [0],
+          "explanation": "Tegen R+L kiezen profs sneller voor een gecontroleerde víbora richting het zijhek om de dubbele forehand in het midden te omzeilen.",
+          "followUp": "Sluit direct aan op het net voor een zwakke return.",
+          "target": [9.2, 4.4]
+        }
+      }
+    }
+  },
+  {
+    "id": "sr_14",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "arrowOrigin": "jij",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Beslissend punt (40-40, Punto de Oro)! Je eerste service ging net uit. Nu moet je met je tweede service vanaf links (advantage-kant) het punt openen tegen T2.",
+    "positions": {
+      "jij": [2.6, 17.6],
+      "maat": [7.4, 12.6],
+      "t1": [2.8, 7.2],
+      "t2": [7.6, 2.6],
+      "ballStart": [2.6, 17.6],
+      "bouncePoint": [8.0, 5.0],
+      "ball": [2.6, 17.2]
+    },
+    "ballPath": [
+      [2.6, 17.6],
+      [8.0, 5.0],
+      [9.0, 3.2]
+    ],
+    "options": [
+      "Gecontroleerde slice-service met marge richting zijglas + oprukken",
+      "Voluit op 100% langs de T gokken op een ace",
+      "Heel kort en hoog in het midden pielen uit voorzichtigheid",
+      "Veilig serveren en voor de zekerheid achterin blijven"
+    ],
+    "optionFeedback": [
+      "Exact de juiste mix: 95% zekerheid op in-zijn, laag genoeg om aanval te voorkomen, en direct het net pakken.",
+      "Een dubbele fout op Punto de Oro geeft de hele game gratis weg.",
+      "Te voorzichtig en hoog serveren geeft T2 een vrije aanvalskans op het belangrijkste punt.",
+      "Achterin blijven op Punto de Oro geeft het initiatief meteen aan de ontvangers."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Op een tweede service bij Punto de Oro is een dubbele fout dodelijk, maar een te hoge bal ook. Serveer met 75% tempo en slice richting het glas en pak het net.",
+        "followUp": "Loop direct door naar het net en maak een stabiele split-step.",
+        "target": [2.8, 12.8]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs variëren op een tweede service met extra slice en diepte naar het glas of lichaam, zodat ze ondanks de veiligheidsmarge toch als eerste aan het net staan.",
+        "followUp": "Dek het midden scherp af samen met je maat.",
+        "target": [2.8, 12.4]
+      }
+    }
+  },
+  {
+    "id": "sr_15",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Onder druk",
+      "wall": "Via zijglas"
+    },
+    "situation": "Jij retourneert vanaf rechts (deuce-kant). Een lage slice-service draait strak het rechter zijglas in en komt op heuphoogte terug op je forehand.",
+    "positions": {
+      "jij": [8.6, 17.8],
+      "maat": [2.6, 17.6],
+      "t1": [2.8, 5.8],
+      "t2": [7.4, 7.2],
+      "ballStart": [2.6, 2.4],
+      "bouncePoint": [8.4, 15.6],
+      "ball": [8.8, 17.4]
+    },
+    "ballPath": [
+      [2.6, 2.4],
+      [8.4, 15.6],
+      [9.7, 16.9],
+      [8.8, 17.4]
+    ],
+    "options": [
+      "Hoge diepe lob diagonaal richting T1",
+      "Lage chiquita zachtjes voor de voeten van T1",
+      "Harde forehand voluit langs de lijn op T2",
+      "Korte dropshot vanuit de rechterhoek"
+    ],
+    "optionFeedback": [
+      "Veilige, slimme keuze: vanuit het zijglas koop je direct tijd en duw je hen weg van het net.",
+      "Knap wapen op profniveau, maar na een draaiende glasstuit erg foutgevoelig op clubniveau.",
+      "T2 staat strak op de lijn te wachten om een harde bal direct af te blokken.",
+      "Een dropshot na zijglas-spin heeft vrijwel geen controle en blijft vaak in het net."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Na een slice-service via het rechter zijglas draait de bal weg van je lichaam. Een rustige, diepe diagonale lob met marge haalt direct de angel uit de service.",
+        "followUp": "Stap terug naar je basispositie achter de servicelijn.",
+        "target": [2.4, 1.8]
+      },
+      "pro": {
+        "correctIndex": 1,
+        "playableIndices": [0],
+        "explanation": "Profs lezen de zijglasspin vroeg en spelen vaak een lage, zachte chiquita diagonaal voor de voeten van de inlopende serveerder.",
+        "followUp": "Blijf laag en lees de eerste volley.",
+        "target": [3.0, 6.6]
+      }
+    },
+    "rlOverride": {
+      "situationNote": "T1 (links) is linkshandig — een lob naar links gaat op zijn smash-hand!",
+      "optionFeedback": [
+        "Valkuil tegen R+L: een lob diagonaal op links legt de bal klaar voor de linkshandige smash van T1.",
+        "Sterk tegen R+L: laag op de voeten houdt de bal weg uit de smashzone van T1.",
+        "T2 staat strak op de lijn te wachten om een harde bal direct af te blokken.",
+        "Een dropshot na zijglas-spin heeft vrijwel geen controle en blijft vaak in het net."
+      ],
+      "solutions": {
+        "club": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Tegen een linkshandige T1 op links is een diagonale lob riskant. Houd de return na het zijglas liever laag en rustig voor de voeten van T1 (of lob rechtuit over T2).",
+          "followUp": "Herstel direct terug naar je verdedigingsvak.",
+          "target": [3.2, 6.8]
+        },
+        "pro": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Profs weigeren na het zijglas een hoge bal op de linkshandige T1 te geven en spelen een strakke, lage chiquita op de voeten.",
+          "followUp": "Blijf laag en stap in bij een zwakke volley.",
+          "target": [3.0, 6.4]
+        }
+      }
+    }
+  },
+  {
+    "id": "sr_16",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Laag / Knie",
+      "balance": "Uit balans",
+      "wall": "Dubbel glas"
+    },
+    "situation": "Jij retourneert vanaf links (advantage-kant). Een diepe, zware slice-service raakt eerst het zijglas en valt daarna kort van het achterglas. Je staat volledig uit balans in de hoek.",
+    "positions": {
+      "jij": [1.4, 18.6],
+      "maat": [7.4, 18.0],
+      "t1": [2.8, 7.2],
+      "t2": [7.4, 6.8],
+      "ballStart": [7.4, 2.4],
+      "bouncePoint": [1.4, 16.4],
+      "ball": [1.1, 18.8]
+    },
+    "ballPath": [
+      [7.4, 2.4],
+      [1.4, 16.4],
+      [0.3, 18.4],
+      [1.1, 19.7],
+      [1.1, 18.8]
+    ],
+    "options": [
+      "Meedraaien en een hoge noodlob door het midden spelen",
+      "Uit volledige onbalans een harde passing langs de lijn forceren",
+      "Korte lage bal zachtjes over het net proberen",
+      "De bal met een blinde backhand recht op T1 prikken"
+    ],
+    "optionFeedback": [
+      "Enige juiste oplossing: overleven, tijd kopen en herstellen naar je basispositie.",
+      "Uit balans en laag bij dubbel glas langs de lijn slaan eindigt bijna altijd in het net of hek.",
+      "Zonder balans heb je geen gevoel om een lage bal strak over het net te leggen.",
+      "Een prikbal op T1 is een directe winner voor de tegenstander."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Uit balans na dubbel glas op een goede service telt maar één ding: het punt in leven houden. Draai mee en til de bal hoog met marge over het midden.",
+        "followUp": "Sprint direct uit de hoek terug naar je basispositie.",
+        "target": [5.2, 2.2]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Ook op profniveau is een hoge reset-lob de enige structureel juiste keuze vanuit een krappe dubbel-glas-service in onbalans.",
+        "followUp": "Herstel snel en bereid je voor op hun bandeja.",
+        "target": [6.4, 1.8]
+      }
+    }
+  },
+  {
+    "id": "sr_17",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "arrowOrigin": "jij",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveert vanaf rechts (deuce-kant). Returner T1 staat opvallend diep — bijna tegen zijn achterglas aan — om jouw snelle service makkelijk via het glas op te vangen.",
+    "positions": {
+      "jij": [7.4, 17.6],
+      "maat": [2.6, 12.6],
+      "t1": [2.4, 1.2],
+      "t2": [7.4, 7.2],
+      "ballStart": [7.4, 17.6],
+      "bouncePoint": [2.0, 6.4],
+      "ball": [7.4, 17.2]
+    },
+    "ballPath": [
+      [7.4, 17.6],
+      [2.0, 6.4],
+      [0.4, 4.8]
+    ],
+    "options": [
+      "Kortere, zachtere slice-service schuin naar het zijglas + oprukken",
+      "Keiharde vlakke service diep richting het achterglas",
+      "Hoge service precies op zijn voeten achterin",
+      "Korte service en zelf achter de servicelijn blijven"
+    ],
+    "optionFeedback": [
+      "Slim tactisch antwoord: een kortere slice sterft weg bij het zijglas en dwingt T1 ver naar voren te rennen.",
+      "Precies waar T1 op rekende door zo diep te staan; hij leest je snelheid moeiteloos.",
+      "Een hoge bal achterin geeft hem alle tijd voor een perfecte lob.",
+      "Achterin blijven geeft direct het initiatief aan het net weg."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Staat de returner tegen het achterglas, haal dan juist tempo uit je service. Een kortere slice schuin naar het zijglas dwingt hem om naar voren te sprinten en laag te slaan.",
+        "followUp": "Sluit rustig aan op het net en verwacht een korte return.",
+        "target": [7.4, 12.8]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs lezen een te diepe returnpositie onmiddellijk en variëren met een korte, snijdende slice richting het zijglas die wegsterft vóór het achterglas.",
+        "followUp": "Zet direct druk aan het net op de gehaaste return.",
+        "target": [7.4, 12.4]
+      }
+    }
+  },
+  {
+    "id": "sr_18",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij retourneert vanaf links (advantage-kant). Serveerder T2 slaat een normale service maar blijft achter zijn servicelijn hangen, terwijl zijn maat T1 alleen aan het net staat.",
+    "positions": {
+      "jij": [2.6, 17.6],
+      "maat": [7.4, 17.6],
+      "t1": [2.8, 7.2],
+      "t2": [7.6, 2.6],
+      "ballStart": [7.4, 2.4],
+      "bouncePoint": [2.8, 15.2],
+      "ball": [2.6, 17.2]
+    },
+    "ballPath": [
+      [7.4, 2.4],
+      [2.8, 15.2],
+      [2.6, 17.2]
+    ],
+    "options": [
+      "Stevige, diepe return diagonaal op T2 + samen het net pakken",
+      "Harde bal recht langs de lijn op netspeler T1",
+      "Zachte hoge bal kort achter het net op T1",
+      "Zelf ook maar rustig achterin blijven na een korte return"
+    ],
+    "optionFeedback": [
+      "Uitstekend: je houdt T2 achterin, ontwijkt T1 en pakt direct zelf de dominante netpositie.",
+      "T1 is de enige speler die gevaarlijk staat; op hem spelen helpt de tegenstander in het zadel.",
+      "Een korte, hoge bal op T1 eindigt direct als een winnende volley of smash.",
+      "Als de serveerder het net niet pakt, moet jij die kans direct zelf grijpen."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Als de serveerder achterblijft ligt er een enorm diagonaal gat. Speel gecontroleerd en diep op T2 en schuif direct samen met je maat door naar het net.",
+        "followUp": "Neem het net over en houd de druk op de achterstaande T2.",
+        "target": [7.6, 2.4]
+      },
+      "pro": {
+        "correctIndex": 0,
+        "playableIndices": [],
+        "explanation": "Profs straffen een achterblijvende serveerder direct af door laag en diep in het open diagonaal-vak te spelen en meteen zelf het net te veroveren.",
+        "followUp": "Sluit samen het net af en dwing T1 om ook terug te zakken.",
+        "target": [8.0, 2.2]
+      }
+    }
+  },
+  {
+    "id": "sr_19",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Borsthoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij serveerde vanaf rechts en sloot strak aan op het net. De returner (T1) speelt een te hoge, zwevende return op borsthoogte recht voor je uit terwijl beide tegenstanders achterin staan.",
+    "positions": {
+      "jij": [7.2, 12.6],
+      "maat": [2.6, 12.6],
+      "t1": [2.2, 2.4],
+      "t2": [7.8, 2.8],
+      "ballStart": [2.2, 2.4],
+      "bouncePoint": null,
+      "ball": [7.0, 12.2]
+    },
+    "ballPath": [
+      [2.2, 2.4],
+      [7.0, 12.2]
+    ],
+    "options": [
+      "Stevige, diepe volley door het midden",
+      "Scherpe hoekvolley strak naar het linker zijhek",
+      "Volle kracht vlakke smash vanaf 2,5m achter het net",
+      "Hoge verdedigende lob terug naar achteren"
+    ],
+    "optionFeedback": [
+      "Topkeuze op clubniveau: maximale druk door het open midden met een hele kleine foutmarge.",
+      "Sterke prof-afmaker richting het zijhek, maar iets foutgevoeliger op clubniveau.",
+      "Vanaf borsthoogte voluit smashen vliegt snel in het net of stuitert hoog van het achterglas.",
+      "Je geeft onnodig de aanval weg op een cadeaubal."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Op een zwevende return bouw je het punt rustig en scherp uit: een stevige eerste volley door het midden dwingt twijfel en een zwakke bal af zonder onnodig risico.",
+        "followUp": "Houd je racket hoog en stap een halve meter in voor de afmaker.",
+        "target": [5.0, 2.4]
+      },
+      "pro": {
+        "correctIndex": 1,
+        "playableIndices": [0],
+        "explanation": "Met zoveel tijd op borsthoogte kiezen profs vaak voor een scherpe eerste volley richting het zijhek om de tegenstander meteen uit de baan te trekken.",
+        "followUp": "Sluit het midden af voor een eventuele noodlob.",
+        "target": [0.8, 4.4]
+      }
+    },
+    "rlOverride": {
+      "situationNote": "Tegen R+L staan er twee forehands in het midden klaar.",
+      "optionFeedback": [
+        "Speelbaar, maar tegen R+L is het midden minder effectief omdat beide forehands daar liggen.",
+        "Topkeuze tegen R+L: scherp richting het zijhek ontwijkt de dubbele forehand in het midden.",
+        "Vanaf borsthoogte voluit smashen vliegt snel in het net of stuitert hoog van het achterglas.",
+        "Je geeft onnodig de aanval weg op een cadeaubal."
+      ],
+      "solutions": {
+        "club": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Tegen R+L voorkom je het midden waar beide forehands liggen. Stuur je eerste volley gecontroleerd richting het zijhek/buitenkant.",
+          "followUp": "Houd je racket hoog en dek de lijn.",
+          "target": [1.0, 4.4]
+        },
+        "pro": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Profs vallen tegen R+L op de eerste volley resoluut de buitenkant/zijhek aan om de dubbele forehand uit het spel te halen.",
+          "followUp": "Stap in voor de korte afmaker.",
+          "target": [0.8, 4.2]
+        }
+      }
+    }
+  },
+  {
+    "id": "sr_20",
+    "source": "PadelIQ Service & Return",
+    "category": "Service & Return",
+    "context": {
+      "height": "Heuphoogte",
+      "balance": "Stabiel",
+      "wall": "Direct"
+    },
+    "situation": "Jij retourneert vanaf links (advantage-kant). De serveerder (T2) serveert scherp door het midden (op de T) recht op jouw sterke forehand, terwijl hij naar het net loopt.",
+    "positions": {
+      "jij": [4.4, 17.6],
+      "maat": [7.6, 17.6],
+      "t1": [2.6, 7.2],
+      "t2": [7.2, 5.6],
+      "ballStart": [7.4, 2.4],
+      "bouncePoint": [4.6, 15.4],
+      "ball": [4.4, 17.2]
+    },
+    "ballPath": [
+      [7.4, 2.4],
+      [4.6, 15.4],
+      [4.4, 17.2]
+    ],
+    "options": [
+      "Diepe diagonale lob met marge over de inlopende T2",
+      "Lage chiquita op de voeten van de inlopende T2",
+      "Harde forehand voluit op het lichaam van netspeler T1",
+      "Korte dropshot net over het net in het midden"
+    ],
+    "optionFeedback": [
+      "Betrouwbaar en slim: je hebt je sterke forehand met tijd en duwt het koppel direct weer naar achteren.",
+      "Sterke prof-return op de voeten van de lopende serveerder, maar iets foutgevoeliger op clubniveau.",
+      "T1 staat al vast aan het net en blokt een harde bal direct terug in het open veld.",
+      "Een dropshot vanaf de achterlijn tegen twee netspelers verliest bijna elk punt."
+    ],
+    "solutions": {
+      "club": {
+        "correctIndex": 0,
+        "playableIndices": [1],
+        "explanation": "Krijg je een T-service comfortabel op je forehand, dan is een diepe diagonale lob over de inlopende serveerder op clubniveau de veiligste manier om de druk meteen om te draaien.",
+        "followUp": "Kijk of je lob diep genoeg is en schuif samen met je maat op.",
+        "target": [7.8, 1.8]
+      },
+      "pro": {
+        "correctIndex": 1,
+        "playableIndices": [0],
+        "explanation": "Profs benutten hun forehand op een T-service graag voor een lage chiquita op de voeten van de lopende serveerder om direct het net aan te vallen.",
+        "followUp": "Stap direct een meter in zodra T2 laag moet volleren.",
+        "target": [7.0, 6.2]
+      }
+    },
+    "rlOverride": {
+      "situationNote": "T1 (links) is linkshandig — houd je lob daarom strikt weg van links!",
+      "optionFeedback": [
+        "Uitstekend tegen R+L: diagonaal over de rechtshandige T2 blijft precies weg van de linkshandige T1.",
+        "Sterk alternatief tegen R+L: laag op de voeten van T2 geeft geen enkele hoge bal weg.",
+        "T1 staat al vast aan het net met zijn forehand en blokt een harde bal direct weg.",
+        "Een dropshot vanaf de achterlijn tegen twee netspelers verliest bijna elk punt."
+      ],
+      "solutions": {
+        "club": {
+          "correctIndex": 0,
+          "playableIndices": [1],
+          "explanation": "Diagonaal diep over de rechtshandige T2 lobben is tegen R+L nog steeds sterk, omdat je de bal weg houdt van de linkshandige smash van T1 op links.",
+          "followUp": "Schuif samen met je maat op zodra de lob goed achterin valt.",
+          "target": [8.4, 1.6]
+        },
+        "pro": {
+          "correctIndex": 1,
+          "playableIndices": [0],
+          "explanation": "Profs kiezen vanaf hun forehand vaak voor de scherpe lage chiquita voor de voeten van T2 om het tempo laag te houden.",
+          "followUp": "Stap mee in om de hoge volley af te straffen.",
+          "target": [7.0, 6.2]
+        }
+      }
+    }
+  }
+]
